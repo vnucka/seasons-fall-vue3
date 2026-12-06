@@ -1,0 +1,377 @@
+import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest';
+import {getCanvas, installBrowserMocks, runFrames} from './helpers.js';
+
+/** Длительность кадра в тестах, мс: равна пределу контроллера, поэтому листья летят с полной скоростью. */
+const FRAME_MS = 50;
+
+/** Время первого кадра, мс: в нём контроллер только запоминает время, движения нет. */
+const FIRST_FRAME_MS = 16;
+
+/**
+ * Кадров, за которые листья (при random 0.5 — скорость 50 px/с) проходят путь от места рождения над экраном до входа на экран:
+ * рождаются не выше 375 px над краем и за кадр летят на 2.5 px — хватает с запасом.
+ */
+const ON_SCREEN_FRAMES = 170;
+
+/**
+ * Загрузить кнопки, слой, хук и Vue заново: общий контроллер — синглтон на модуль, каждому тесту нужен чистый,
+ * а Vue берём из того же реестра модулей, что и компоненты, — иначе он не увидит компоненты, смонтированные «старой» копией Vue.
+ */
+const loadVue = async () => {
+	vi.resetModules();
+
+	const [{LeavesFall: leavesFall, LeavesFallTimedButton: leavesFallTimedButton, LeavesFallToggleButton: leavesFallToggleButton, useLeavesFall, useSnowFall}, {getLeafShapePath}, vue] = await Promise.all([
+		import('../src/index.js'),
+		import('seasons-fall'),
+		import('vue'),
+	]);
+
+	return {
+		leavesFall,
+		leavesFallTimedButton,
+		leavesFallToggleButton,
+		useLeavesFall,
+		useSnowFall,
+		getLeafShapePath,
+		createApp: vue.createApp,
+		nextTick:  vue.nextTick,
+	};
+};
+
+/**
+ * Смонтировать компонент с пропсами в новом корне на странице.
+ *
+ * @param {Awaited<ReturnType<loadVue>>} vue
+ * @param {import('vue').Component} component
+ * @param {Record<string, unknown>} [props]
+ *
+ * @returns {Promise<{root: HTMLElement, app: {unmount: () => void}, button: HTMLButtonElement}>}
+ */
+const mount = async (vue, component, props = {}) => {
+	const root = document.createElement('div');
+
+	document.body.append(root);
+
+	const app = vue.createApp(component, props);
+
+	app.mount(root);
+	await vue.nextTick();
+
+	return {root, app, button: root.querySelector('button')};
+};
+
+/** Цифра в углу листа: идёт в разметке сразу за svg. */
+const getBadge = (root) => root.querySelector('svg').nextElementSibling;
+
+describe('LeavesFallToggleButton', () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+		vi.spyOn(Math, 'random').mockReturnValue(0.5);
+
+		// После включения фейковых таймеров подменяем rAF заново: кадры тест крутит сам
+		installBrowserMocks();
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.restoreAllMocks();
+		document.body.innerHTML = '';
+	});
+
+	test('Is a maple leaf button: the SVG path is the contour the falling maple is drawn with', async () => {
+		const vue    = await loadVue();
+		const {root} = await mount(vue, vue.leavesFallToggleButton);
+
+		const button = root.querySelector('button');
+		const path   = root.querySelector('svg path');
+
+		expect(button.type).toBe('button');
+		expect(button.getAttribute('type')).toBe('button');
+		expect(button.getAttribute('aria-pressed')).toBe('false');
+		expect(button.getAttribute('aria-label')).toBe('Листья');
+		expect(button.getAttribute('title')).toBe('Листья');
+		expect(path.getAttribute('d')).toBe(vue.getLeafShapePath('maple'));
+		// Погасшая кнопка без подписи — только лист
+		expect(root.textContent).toBe('');
+	});
+
+	test('A click starts the continuous leaf fall and lights the leaf up; another click finishes it softly', async () => {
+		const vue = await loadVue();
+		const {button} = await mount(vue, vue.leavesFallToggleButton);
+
+		button.click();
+		await vue.nextTick();
+
+		expect(vue.useLeavesFall().isEnabled.value).toBe(true);
+		expect(getCanvas()).not.toBe(null);
+		expect(button.getAttribute('aria-pressed')).toBe('true');
+
+		// Листья рождаются над экраном: прокручиваем кадры, пока они зайдут на экран, — только теперь есть что долетать
+		runFrames(ON_SCREEN_FRAMES, FRAME_MS, FIRST_FRAME_MS);
+
+		button.click();
+		await vue.nextTick();
+
+		expect(vue.useLeavesFall().isEnabled.value).toBe(false);
+		expect(button.getAttribute('aria-pressed')).toBe('false');
+		// Мягкое выключение: слой остаётся, пока листья долетают
+		expect(getCanvas()).not.toBe(null);
+		expect(vue.useLeavesFall().isFinishing.value).toBe(true);
+	});
+
+	test('Works without a layer component: the layer belongs to the kind, and unmounting the button leaves the leaves flying', async () => {
+		const vue = await loadVue();
+		const {app, button} = await mount(vue, vue.leavesFallToggleButton);
+
+		button.click();
+		await vue.nextTick();
+
+		app.unmount();
+		await vue.nextTick();
+
+		expect(vue.useLeavesFall().isEnabled.value).toBe(true);
+		expect(getCanvas()).not.toBe(null);
+	});
+
+	test('Lights up together with the layer: enable() on the hook lights the button, disable() puts it out', async () => {
+		const vue = await loadVue();
+
+		await mount(vue, vue.leavesFall);
+		const {button} = await mount(vue, vue.leavesFallToggleButton);
+
+		vue.useLeavesFall().enable();
+		await vue.nextTick();
+
+		expect(button.getAttribute('aria-pressed')).toBe('true');
+
+		vue.useLeavesFall().disable();
+		await vue.nextTick();
+
+		expect(button.getAttribute('aria-pressed')).toBe('false');
+	});
+
+	test('Shows the caption under the leaf and takes the leaf size', async () => {
+		const vue = await loadVue();
+		const {root} = await mount(vue, vue.leavesFallToggleButton, {label: 'Листопад', size: 64});
+		const icon   = root.querySelector('svg').parentElement;
+
+		expect(root.textContent).toBe('Листопад');
+		expect(icon.style.width).toBe('64px');
+		expect(icon.style.height).toBe('64px');
+	});
+
+	test('The title prop renames the button', async () => {
+		const vue = await loadVue();
+		const {button} = await mount(vue, vue.leavesFallToggleButton, {title: 'Включить листопад'});
+
+		expect(button.getAttribute('title')).toBe('Включить листопад');
+		expect(button.getAttribute('aria-label')).toBe('Включить листопад');
+	});
+
+	test('Manages the leaves only: the snow state stays untouched', async () => {
+		const vue = await loadVue();
+		const {button} = await mount(vue, vue.leavesFallToggleButton);
+
+		button.click();
+		await vue.nextTick();
+
+		expect(vue.useSnowFall().isEnabled.value).toBe(false);
+		expect(vue.useSnowFall().isTimedRunning.value).toBe(false);
+		expect(vue.useSnowFall().isActive.value).toBe(false);
+	});
+});
+
+describe('LeavesFallTimedButton', () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+		vi.spyOn(Math, 'random').mockReturnValue(0.5);
+
+		// После включения фейковых таймеров подменяем rAF заново: кадры тест крутит сам
+		installBrowserMocks();
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.restoreAllMocks();
+		document.body.innerHTML = '';
+	});
+
+	test('Carries the duration on the leaf: the badge and the title name 10 seconds by default', async () => {
+		const vue = await loadVue();
+		const {root, button} = await mount(vue, vue.leavesFallTimedButton);
+
+		expect(button.getAttribute('title')).toBe('Листья на 10 секунд');
+		expect(button.getAttribute('aria-label')).toBe('Листья на 10 секунд');
+		expect(button.getAttribute('aria-pressed')).toBe('false');
+		expect(getBadge(root).textContent).toBe('10');
+	});
+
+	test('A click launches the leaves for 10 seconds; the leaf goes dark as soon as the countdown is over', async () => {
+		const vue = await loadVue();
+		const {button} = await mount(vue, vue.leavesFallTimedButton);
+
+		button.click();
+		await vue.nextTick();
+
+		expect(vue.useLeavesFall().isTimedRunning.value).toBe(true);
+		expect(vue.useLeavesFall().isEnabled.value).toBe(false);
+		expect(getCanvas()).not.toBe(null);
+		expect(button.getAttribute('aria-pressed')).toBe('true');
+
+		// Листья рождаются над экраном: прокручиваем кадры, пока они зайдут на экран, — только теперь есть что долетать
+		runFrames(ON_SCREEN_FRAMES, FRAME_MS, FIRST_FRAME_MS);
+
+		vi.advanceTimersByTime(9999);
+		await vue.nextTick();
+
+		expect(button.getAttribute('aria-pressed')).toBe('true');
+
+		vi.advanceTimersByTime(1);
+		await vue.nextTick();
+
+		expect(vue.useLeavesFall().isTimedRunning.value).toBe(false);
+		expect(button.getAttribute('aria-pressed')).toBe('false');
+		// Хвост долетает: слой снимается сам, когда улетит последний лист
+		expect(getCanvas()).not.toBe(null);
+		expect(vue.useLeavesFall().isFinishing.value).toBe(true);
+	});
+
+	test('A second click interrupts the countdown: the leaf goes dark at once', async () => {
+		const vue = await loadVue();
+		const {button} = await mount(vue, vue.leavesFallTimedButton);
+
+		button.click();
+		await vue.nextTick();
+		button.click();
+		await vue.nextTick();
+
+		expect(vue.useLeavesFall().isTimedRunning.value).toBe(false);
+		expect(button.getAttribute('aria-pressed')).toBe('false');
+	});
+
+	test('durationSeconds prop: the badge, the title and the timer follow it', async () => {
+		const vue = await loadVue();
+		const {root, button} = await mount(vue, vue.leavesFallTimedButton, {durationSeconds: 5});
+
+		expect(getBadge(root).textContent).toBe('5');
+		expect(button.getAttribute('title')).toBe('Листья на 5 секунд');
+
+		button.click();
+		await vue.nextTick();
+
+		vi.advanceTimersByTime(4999);
+		await vue.nextTick();
+
+		expect(vue.useLeavesFall().isTimedRunning.value).toBe(true);
+
+		vi.advanceTimersByTime(1);
+		await vue.nextTick();
+
+		expect(vue.useLeavesFall().isTimedRunning.value).toBe(false);
+	});
+
+	test('Declines "секунда" after the duration in the title', async () => {
+		const vue    = await loadVue();
+		const titles = {};
+
+		for (const seconds of [1, 2, 3, 4, 5, 10, 11, 12, 14, 21, 22, 24, 25, 100, 101, 111, 112]) {
+			const {button} = await mount(vue, vue.leavesFallTimedButton, {durationSeconds: seconds});
+
+			titles[seconds] = button.getAttribute('title');
+		}
+
+		expect(titles).toEqual({
+			1:   'Листья на 1 секунду',
+			2:   'Листья на 2 секунды',
+			3:   'Листья на 3 секунды',
+			4:   'Листья на 4 секунды',
+			5:   'Листья на 5 секунд',
+			10:  'Листья на 10 секунд',
+			11:  'Листья на 11 секунд',
+			12:  'Листья на 12 секунд',
+			14:  'Листья на 14 секунд',
+			21:  'Листья на 21 секунду',
+			22:  'Листья на 22 секунды',
+			24:  'Листья на 24 секунды',
+			25:  'Листья на 25 секунд',
+			100: 'Листья на 100 секунд',
+			101: 'Листья на 101 секунду',
+			111: 'Листья на 111 секунд',
+			112: 'Листья на 112 секунд',
+		});
+	});
+
+	test('The title prop overrides the default one; the label goes under the leaf, the badge stays on it', async () => {
+		const vue = await loadVue();
+		const {root, button} = await mount(vue, vue.leavesFallTimedButton, {durationSeconds: 60, label: 'На минуту', title: 'Листопад на минуту'});
+
+		expect(button.getAttribute('title')).toBe('Листопад на минуту');
+		expect(getBadge(root).textContent).toBe('60');
+		expect(getBadge(root).parentElement.nextElementSibling.textContent).toBe('На минуту');
+	});
+
+	test('The two buttons share one state: the continuous one interrupts the countdown and vice versa', async () => {
+		const vue = await loadVue();
+		const {button: timedButton}  = await mount(vue, vue.leavesFallTimedButton);
+		const {button: toggleButton} = await mount(vue, vue.leavesFallToggleButton);
+
+		timedButton.click();
+		await vue.nextTick();
+
+		expect(timedButton.getAttribute('aria-pressed')).toBe('true');
+		expect(toggleButton.getAttribute('aria-pressed')).toBe('false');
+
+		toggleButton.click();
+		await vue.nextTick();
+
+		// Постоянный листопад прервал отсчёт: таймер больше не погасит горящую кнопку
+		expect(vue.useLeavesFall().isEnabled.value).toBe(true);
+		expect(vue.useLeavesFall().isTimedRunning.value).toBe(false);
+		expect(toggleButton.getAttribute('aria-pressed')).toBe('true');
+		expect(timedButton.getAttribute('aria-pressed')).toBe('false');
+
+		vi.advanceTimersByTime(10000);
+		await vue.nextTick();
+
+		expect(toggleButton.getAttribute('aria-pressed')).toBe('true');
+
+		timedButton.click();
+		await vue.nextTick();
+
+		expect(vue.useLeavesFall().isEnabled.value).toBe(false);
+		expect(vue.useLeavesFall().isTimedRunning.value).toBe(true);
+		expect(toggleButton.getAttribute('aria-pressed')).toBe('false');
+		expect(timedButton.getAttribute('aria-pressed')).toBe('true');
+	});
+
+	test('Unmounting the <LeavesFall> layer puts out both buttons', async () => {
+		const vue   = await loadVue();
+		const layer = await mount(vue, vue.leavesFall);
+		const timed = await mount(vue, vue.leavesFallTimedButton);
+		const {button: toggleButton} = await mount(vue, vue.leavesFallToggleButton);
+
+		toggleButton.click();
+		await vue.nextTick();
+
+		expect(toggleButton.getAttribute('aria-pressed')).toBe('true');
+
+		layer.app.unmount();
+		await vue.nextTick();
+
+		expect(toggleButton.getAttribute('aria-pressed')).toBe('false');
+		expect(timed.button.getAttribute('aria-pressed')).toBe('false');
+		expect(getCanvas()).toBe(null);
+	});
+
+	test('Manages the leaves only: the snow state stays untouched', async () => {
+		const vue = await loadVue();
+		const {button} = await mount(vue, vue.leavesFallTimedButton);
+
+		button.click();
+		await vue.nextTick();
+
+		expect(vue.useSnowFall().isEnabled.value).toBe(false);
+		expect(vue.useSnowFall().isTimedRunning.value).toBe(false);
+		expect(vue.useSnowFall().isActive.value).toBe(false);
+	});
+});

@@ -1,0 +1,9 @@
+node_modules/
+
+# Сборка страницы-примера кнопок (npm run build), открывается с диска
+examples/dist/
+
+# Служебные
+.DS_Store
+.idea/
+*.log

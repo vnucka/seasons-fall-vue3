@@ -1,0 +1,201 @@
+# seasons-fall-vue
+
+Vue 3-адаптер для [seasons-fall](https://github.com/vnucka/seasons-fall): снегопад, листопад и пух - компонентами, кнопками и хуками с общим состоянием на всё приложение.
+
+- **Слои** - `<SnowFall>`, `<LeavesFall>`, `<FluffFall>`: включают осадки прямо в разметке.
+- **Кнопки** - `<LeavesFallToggleButton>`, `<LeavesFallTimedButton>`, `<FluffFallToggleButton>`, `<FluffFallTimedButton>`: готовые кнопки-клёны и кнопки-пушинки.
+- **Хуки** - `useSnowFall()`, `useLeavesFall()`, `useFluffFall()`: состояние и управление из кода, для своей кнопки.
+
+Ядро - зависимость адаптера: частицы, слои, таймер и ветер живут в `seasons-fall`.
+Параметры осадков (`count`, `wind`, `settle`, `speedMultiplier`, `pixelRatio`, `fps`…) - те же, [описаны в его README](https://github.com/vnucka/seasons-fall#параметры-осадков).
+
+Что умеет:
+- Состояние общее на всё приложение: кнопки в шапке, слой и хук одного вида видят одно и то же.
+- Слои ничего не рендерят - частицы рисуются на canvas поверх страницы.
+- Два взаимоисключающих режима: постоянный и «на N секунд».
+- Любое выключение мягкое - хвост долетает.
+- Снег, листья и пух независимы - у каждого своё состояние.
+- Безопасен для SSR: на сервере слой не создаётся.
+
+## Установка
+
+Из npm:
+
+```bash
+npm i seasons-fall-vue
+```
+
+Ядро `seasons-fall` поставится автоматически: это peer-зависимость адаптера (npm 7+).
+
+Из GitHub, без реестра (нужен `git`):
+
+```bash
+npm i github:vnucka/seasons-fall-vue3#v1.0.0 github:vnucka/seasons-fall#v1.0.0
+```
+
+`#v1.0.0` - теги релизов, подойдёт и `#semver:^1.0.0`.
+
+Нужен `vue ^3.3`. Адаптер отдаётся исходником: `.vue`-файлы компилируются сборщиком приложения (`@vitejs/plugin-vue`, `vue-loader`) - так же, как его собственные компоненты.
+В Nuxt 3 работает как есть. Если сборщик не подхватит `.vue`-файлы из `node_modules`, добавьте `'seasons-fall-vue'` в `build.transpile`.
+
+## Использование
+
+### Слои `<SnowFall>`, `<LeavesFall>` и `<FluffFall>`
+
+Достаточно одного слоя каждого вида на приложение.
+
+```vue
+<script setup>
+import {SnowFall, LeavesFall, FluffFall} from 'seasons-fall-vue';
+</script>
+
+<template>
+	<SnowFall :enabled="true" :count="150" :settle="true" />
+	<LeavesFall :shapes="['maple', 'birch']" :settle="true" />
+	<FluffFall :wind="{min: -80, max: 80}" />
+</template>
+```
+
+- Пропсы - параметры осадков в kebab-case (`min-size`, `speed-multiplier`, `pixel-ratio`…), меняются на лету.
+- `wind` принимает и число (постоянная сила), и объект `{min, max}` («гуляющий» ветер).
+- `enabled` - только начальное состояние: `true` включает постоянный режим при монтировании, дальше решает хук.
+- При размонтировании слоя осадки снимаются, а оба режима сбрасываются.
+
+### Кнопки `<LeavesFallToggleButton>`, `<LeavesFallTimedButton>`, `<FluffFallToggleButton>` и `<FluffFallTimedButton>`
+
+Готовые кнопки включения осадков: клён - для листопада, пушинка - для пуха, тем же контуром, что рисуются сами частицы.
+Погасшая кнопка - контур цветом текста приложения (`currentColor`, подстраивается под светлую и тёмную шапку сам), горящая - залитая, с мягкой подсветкой.
+
+```vue
+<script setup>
+import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, LeavesFallTimedButton, LeavesFallToggleButton} from 'seasons-fall-vue';
+</script>
+
+<template>
+	<header>
+		<LeavesFallToggleButton label="Листья" />
+		<LeavesFallTimedButton label="На 10 секунд" />
+		<FluffFallToggleButton label="Пух" />
+		<FluffFallTimedButton :duration-seconds="30" label="На 30 секунд" />
+	</header>
+
+	<LeavesFall :settle="true" />
+	<FluffFall :settle="true" />
+</template>
+```
+
+- `<LeavesFallToggleButton>`, `<FluffFallToggleButton>` - постоянный режим: включает и выключает, горит, пока режим включён.
+- `<LeavesFallTimedButton>`, `<FluffFallTimedButton>` - режим «на N секунд»: горит, пока идёт отсчёт, затем гаснет, а запущенные частицы долетают. В углу - цифра длительности.
+- Режимы взаимоисключающие: постоянная кнопка прерывает отсчёт, кнопка «на время» выключает постоянный режим.
+- Слоя рядом с кнопками может не быть: кнопка запускает слой сама, а параметры осадков задают хуком - `useLeavesFall({settle: true})`.
+- Состояние кнопок читается атрибутом `aria-pressed`.
+
+| Проп | Тип | По умолчанию | Что это |
+| --- | --- | --- | --- |
+| `label` | `string` | - | Подпись под листом или пушинкой. Без неё кнопка - только картинка |
+| `title` | `string` | «Листья» или «Пух», у кнопок «на время» - «…на N секунд» | Подсказка и доступное имя кнопки (`title`, `aria-label`) |
+| `size` | `number` | `40` | Размер листа или пушинки, px |
+| `durationSeconds` | `number` | `10` | Только у кнопок «на время»: длительность осадков, с |
+
+Вид кнопки настраивается кастомными свойствами:
+
+| Свойство | Что красит | По умолчанию |
+| --- | --- | --- |
+| `--seasons-fall-leaf-color` | горящий лист и рамка фокуса | `#e8a33d` |
+| `--seasons-fall-leaf-badge-background` | фон цифры у кнопок-клёнов | `#c9552b` |
+| `--seasons-fall-fluff-color` | горящая пушинка и рамка фокуса | `#ffffff` |
+| `--seasons-fall-fluff-seed-color` | семечко пушинки | `#6e553c` |
+| `--seasons-fall-fluff-badge-background` | фон цифры у кнопок-пушинок | `#c9552b` |
+
+Посмотреть кнопки вживую - [examples/index.html](examples/index.html) (после `npm run build`).
+
+### Хуки `useSnowFall()`, `useLeavesFall()` и `useFluffFall()`
+
+Управление из кода - для своей кнопки. Хук принимает параметры осадков (плюс `autoStart: true` - включить постоянный режим сразу) и возвращает:
+
+```vue
+<script setup>
+import {useLeavesFall} from 'seasons-fall-vue';
+
+const {isEnabled, isTimedRunning, toggle, toggleTimed} = useLeavesFall({settle: true});
+</script>
+
+<template>
+	<button :class="{'is-active': isEnabled}" @click="toggle">Листья</button>
+	<button :class="{'is-active': isTimedRunning}" @click="toggleTimed(10)">Листья на 10 секунд</button>
+</template>
+```
+
+| Имя | Тип | Что это |
+| --- | --- | --- |
+| `isEnabled` | `Ref<boolean>` | Включён ли постоянный режим |
+| `isTimedRunning` | `Ref<boolean>` | Идёт ли отсчёт осадков «на время» |
+| `isActive` | `Ref<boolean>` | Активны ли осадки: слой создан и не снят |
+| `isFinishing` | `Ref<boolean>` | Завершаются ли осадки: новые частицы не появляются, оставшиеся улетают |
+| `timedDurationSeconds` | `Ref<number>` | Длительность осадков «на время», по умолчанию 10 |
+| `enable()`, `disable()`, `toggle()` | | Постоянный режим: включить, выключить мягко, переключить |
+| `startTimed(seconds?)` | | Осадки «на время». Повторный вызов перезапускает отсчёт |
+| `stopTimed()` | | Прервать отсчёт, оставшиеся частицы долетают |
+| `toggleTimed(seconds?)` | | Запустить осадки «на время» либо прервать уже идущие |
+| `pause()`, `resume()` | | Приостановить анимацию и продолжить |
+| `update(params)` | | Изменить параметры на лету. До первого запуска применятся при запуске |
+| `stop()` | | Остановить сразу и снять слой. Используется при размонтировании слоя |
+
+Хук, вызванный вне `setup()`, не следит за жизненным циклом - остановка на совести вызывающего.
+
+Собственный вид осадков подключается общим хуком `useFall(kind, params)`, где `kind` - объект `FallKind` из ядра:
+
+```vue
+<script setup>
+import {useFall} from 'seasons-fall-vue';
+import {leavesFallKind} from 'seasons-fall';
+
+const {isEnabled, toggle} = useFall(leavesFallKind, {settle: true});
+</script>
+```
+
+## Правила поведения
+
+- Состояние общее на всё приложение: кнопки, слой и хук одного вида видят одно и то же. У снега, листьев и пуха состояние раздельное.
+- Режимы взаимоисключающие: включение одного выключает другой.
+- Любое выключение мягкое: `disable()`, `stopTimed()`, истечение отсчёта - хвост долетает.
+- Жёсткое `stop()` - при размонтировании слоя: снимает слой и сбрасывает оба режима.
+- Проп `enabled` работает только при монтировании, дальше состоянием управляет хук.
+- На сервере (SSR) слой не создаётся, ошибок нет.
+- `prefers-reduced-motion`, пауза в скрытой вкладке, `pixelRatio` и `fps` - наследуются от ядра.
+
+## Разработка
+
+Ядро ставится из npm. Чтобы работать с локальным ядром, склонируйте его рядом и выполните `npm link ../seasons-fall`.
+
+```bash
+npm install
+npm test               # все тесты (vitest, happy-dom)
+npm run test:watch
+npm run check          # строгая проверка типов (tsc по JSDoc), генерация types/ и их самопроверка (skipLibCheck выключен)
+npm run build          # страница-пример кнопок: examples/dist/vue-example.{js,css}
+```
+
+```
+src/
+	useFall.js                      хуки: общие слой и состояние на всё приложение для каждого вида
+	fallProps.js                    пропсы слоёв
+	SnowFall.vue                    компонент-слой снега
+	LeavesFall.vue                  компонент-слой листопада
+	FluffFall.vue                   компонент-слой пуха
+	LeafButton.vue                  кнопка-клён: лист, цифра и подпись (служебная, состояние ей дают кнопки ниже)
+	LeavesFallToggleButton.vue      кнопка-клён постоянного листопада
+	LeavesFallTimedButton.vue       кнопка-клён листопада «на время»
+	FluffButton.vue                 кнопка-пушинка: кисточка, ядро, семечко, цифра и подпись (служебная)
+	FluffFallToggleButton.vue       кнопка-пушинка постоянного пуха
+	FluffFallTimedButton.vue        кнопка-пушинка пуха «на время»
+	index.js                        публичный API адаптера
+types/                            d.ts: генерируются из JSDoc командой npm run check, d.ts слоёв и кнопок написаны вручную
+tests/                            тесты, examples/ - страница-пример кнопок
+```
+
+`types/` хранится в репозитории: пакет отдаётся как есть, без сборки у потребителя. После правок в `src/` выполняйте `npm run check && npm test`.
+
+## Лицензия
+
+MIT © 2026 [Александр Галюк](https://github.com/vnucka).
