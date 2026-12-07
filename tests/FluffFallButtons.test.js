@@ -34,26 +34,31 @@ const loadVue = async () => {
 		useLeavesFall,
 		useSnowFall,
 		getFluffShape,
-		createApp: vue.createApp,
-		nextTick:  vue.nextTick,
+		createApp:          vue.createApp,
+		createCommentVNode: vue.createCommentVNode,
+		h:                  vue.h,
+		nextTick:           vue.nextTick,
 	};
 };
 
 /**
- * Смонтировать компонент с пропсами в новом корне на странице.
+ * Смонтировать компонент с пропсами (и, если задано, содержимым слота) в новом корне на странице.
  *
  * @param {Awaited<ReturnType<loadVue>>} vue
  * @param {import('vue').Component} component
  * @param {Record<string, unknown>} [props]
+ * @param {(h: Function) => unknown[]} [slotContent] Внутренности слота: vnode'ы, собранные через h.
  *
  * @returns {Promise<{root: HTMLElement, app: {unmount: () => void}, button: HTMLButtonElement}>}
  */
-const mount = async (vue, component, props = {}) => {
+const mount = async (vue, component, props = {}, slotContent = null) => {
 	const root = document.createElement('div');
 
 	document.body.append(root);
 
-	const app = vue.createApp(component, props);
+	const app = vue.createApp({
+		render: () => vue.h(component, props, (slotContent ? {default: () => slotContent(vue.h)} : undefined)),
+	});
 
 	app.mount(root);
 	await vue.nextTick();
@@ -179,6 +184,44 @@ describe('FluffFallToggleButton', () => {
 
 		expect(button.getAttribute('title')).toBe('Запустить пух');
 		expect(button.getAttribute('aria-label')).toBe('Запустить пух');
+	});
+
+	test('The icon prop replaces the fluff with the given picture', async () => {
+		const vue = await loadVue();
+		const {root, button} = await mount(vue, vue.fluffFallToggleButton, {icon: './fluff.svg'});
+
+		const image = root.querySelector('img');
+
+		expect(image.getAttribute('src')).toBe('./fluff.svg');
+		expect(image.getAttribute('alt')).toBe('');
+		expect(root.querySelector('svg')).toBe(null);
+		expect(button.getAttribute('aria-pressed')).toBe('false');
+	});
+
+	test('The slot replaces the fluff with custom markup', async () => {
+		const vue = await loadVue();
+		const {root, button} = await mount(vue, vue.fluffFallToggleButton, {}, (h) => [h('span', {class: 'custom-mark'}, 'Своя иконка')]);
+
+		expect(root.querySelector('.custom-mark').textContent).toBe('Своя иконка');
+		expect(root.querySelector('svg')).toBe(null);
+		expect(root.querySelector('img')).toBe(null);
+		expect(button.getAttribute('aria-pressed')).toBe('false');
+	});
+
+	test('The slot wins over the icon prop', async () => {
+		const vue = await loadVue();
+		const {root} = await mount(vue, vue.fluffFallToggleButton, {icon: './fluff.svg'}, (h) => [h('span', {class: 'custom-mark'})]);
+
+		expect(root.querySelector('.custom-mark')).not.toBe(null);
+		expect(root.querySelector('img')).toBe(null);
+	});
+
+	test('An empty slot (a v-if placeholder) falls back to the default fluff', async () => {
+		const vue = await loadVue();
+		const {root} = await mount(vue, vue.fluffFallToggleButton, {}, () => [vue.createCommentVNode('v-if', true)]);
+
+		expect(root.querySelector('svg')).not.toBe(null);
+		expect(root.querySelector('img')).toBe(null);
 	});
 
 	test('Manages the fluff only: the snow and the leaves states stay untouched', async () => {
@@ -323,6 +366,32 @@ describe('FluffFallTimedButton', () => {
 		expect(button.getAttribute('title')).toBe('Пух на минуту');
 		expect(getBadge(root).textContent).toBe('60');
 		expect(getBadge(root).parentElement.nextElementSibling.textContent).toBe('На минуту');
+	});
+
+	test('The icon prop replaces the fluff, the badge stays on the picture', async () => {
+		const vue = await loadVue();
+		const {root, button} = await mount(vue, vue.fluffFallTimedButton, {icon: './fluff.svg'});
+
+		const image = root.querySelector('img');
+
+		expect(image.getAttribute('src')).toBe('./fluff.svg');
+		expect(root.querySelector('svg')).toBe(null);
+		// Цифра длительности — в углу картинки
+		expect(image.nextElementSibling.textContent).toBe('10');
+		expect(button.getAttribute('title')).toBe('Пух на 10 секунд');
+	});
+
+	test('The slot replaces the fluff, the badge stays on the custom markup', async () => {
+		const vue = await loadVue();
+		const {root} = await mount(vue, vue.fluffFallTimedButton, {}, (h) => [h('span', {class: 'custom-mark'}, 'Иконка')]);
+
+		const custom = root.querySelector('.custom-mark');
+
+		expect(custom).not.toBe(null);
+		expect(root.querySelector('svg')).toBe(null);
+		expect(root.querySelector('img')).toBe(null);
+		// Цифра длительности — в углу своей разметки
+		expect(custom.parentElement.nextElementSibling.textContent).toBe('10');
 	});
 
 	test('The two buttons share one state: the continuous one interrupts the countdown and vice versa', async () => {

@@ -5,6 +5,8 @@ export {default as LeavesFall} from './LeavesFall.vue';
 export {default as LeavesFallTimedButton} from './LeavesFallTimedButton.vue';
 export {default as LeavesFallToggleButton} from './LeavesFallToggleButton.vue';
 export {default as SnowFall} from './SnowFall.vue';
+export {default as SnowFallTimedButton} from './SnowFallTimedButton.vue';
+export {default as SnowFallToggleButton} from './SnowFallToggleButton.vue';
 export {useFall, useFluffFall, useLeavesFall, useSnowFall} from './useFall.js';
 
 /*
@@ -21,3 +23,5 @@ export {useFall, useFluffFall, useLeavesFall, useSnowFall} from './useFall.js';
 /** @typedef {import('./FluffFallTimedButton.vue.d.ts').FluffFallTimedButtonProps} FluffFallTimedButtonProps */
 /** @typedef {import('./LeavesFallToggleButton.vue.d.ts').LeavesFallToggleButtonProps} LeavesFallToggleButtonProps */
 /** @typedef {import('./LeavesFallTimedButton.vue.d.ts').LeavesFallTimedButtonProps} LeavesFallTimedButtonProps */
+/** @typedef {import('./SnowFallToggleButton.vue.d.ts').SnowFallToggleButtonProps} SnowFallToggleButtonProps */
+/** @typedef {import('./SnowFallTimedButton.vue.d.ts').SnowFallTimedButtonProps} SnowFallTimedButtonProps */

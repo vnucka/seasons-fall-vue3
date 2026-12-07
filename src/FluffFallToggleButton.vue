@@ -1,13 +1,11 @@
 <script setup>
-/**
- * Кнопка-пушинка постоянного пуха: включает и выключает пух, горит, пока режим включён.
- * Включение прерывает пух «на время»; выключение мягкое — оставшиеся пушинки долетают.
- * Состояние общее с <FluffFall> и хуком useFluffFall() на всё приложение.
- */
+/** Кнопка-пушинка постоянного пуха: включает и выключает пух, горит, пока режим включён. */
 import FluffButton from './FluffButton.vue';
 import {useFluffFall} from './useFall.js';
 
 defineProps({
+	/** Ссылка на картинку-иконку: заменяет пушинку. Приоритет ниже слота. */
+	icon:  {type: String, default: undefined},
 	/** Подпись под пушинкой; без неё кнопка — только пушинка. */
 	label: {type: String, default: undefined},
 	/** Подсказка и доступное имя кнопки. */
@@ -22,9 +20,12 @@ const {isEnabled, toggle} = useFluffFall();
 <template>
 	<FluffButton
 		:is-active="isEnabled"
+		:icon="icon"
 		:label="label"
 		:title="title"
 		:size="size"
 		@click="toggle"
-	/>
+	>
+		<slot />
+	</FluffButton>
 </template>

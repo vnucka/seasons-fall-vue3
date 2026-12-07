@@ -1,15 +1,16 @@
 <script setup>
 /**
- * Кнопка-клён листопада: лист тем же контуром, что падает на экране. Погасшая кнопка — контур листа цветом текста
- * приложения, горящая — залитый осенний лист с подсветкой. В углу листа может стоять цифра (длительность в секундах),
- * под листом — подпись. Служебная: состояние и действие ей дают LeavesFallToggleButton и LeavesFallTimedButton.
- * Цвета задаются кастомными свойствами: --seasons-fall-leaf-color (горящий лист), --seasons-fall-leaf-badge-background.
+ * Кнопка-клён с цифрой в углу и подписью.
+ * Служебная: состояние и действие ей дают LeavesFallToggleButton и LeavesFallTimedButton.
  */
 import {getLeafShapePath} from 'seasons-fall';
+import {useSlotContent} from './slot.js';
 
 defineProps({
 	/** Горит ли кнопка: режим листопада идёт. */
 	isActive: {type: Boolean, default: false},
+	/** Ссылка на картинку-иконку: заменяет лист. Приоритет ниже слота. */
+	icon:     {type: String, default: undefined},
 	/** Цифра в углу листа — например, длительность в секундах; без неё угла нет. */
 	badge:    {type: [Number, String], default: undefined},
 	/** Подпись под листом; без неё кнопка — только лист. */
@@ -21,6 +22,9 @@ defineProps({
 });
 
 defineEmits(['click']);
+
+/** Своя иконка в слоте — приоритетнее пропа icon. */
+const hasCustomIcon = useSlotContent('default');
 
 /** Контур клёна в единичных координатах — тот же, которым рисуются падающие листья. */
 const leafPath = getLeafShapePath('maple');
@@ -39,7 +43,21 @@ const leafPath = getLeafShapePath('maple');
 			:class="$style.icon"
 			:style="{width: (size + 'px'), height: (size + 'px')}"
 		>
+			<!-- Своя иконка слотом — приоритетнее всего -->
+			<span
+				v-if="hasCustomIcon()"
+				:class="$style.custom"
+			><slot /></span>
+			<!-- Своя картинка по ссылке -->
+			<img
+				v-else-if="undefined !== icon"
+				:class="$style.image"
+				:src="icon"
+				alt=""
+			>
+			<!-- Контурный клён по умолчанию -->
 			<svg
+				v-else
 				:class="$style.leaf"
 				viewBox="-0.55 -0.55 1.1 1.1"
 				aria-hidden="true"
@@ -91,6 +109,36 @@ const leafPath = getLeafShapePath('maple');
 	transition: fill-opacity 0.2s ease-out;
 }
 
+/* Своя картинка: та же логика яркости, что у листа */
+.image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	opacity: 0.45;
+	transition: opacity 0.2s ease-out;
+}
+
+.button:not(.isActive):hover .image {
+	opacity: 0.7;
+}
+
+/* Слот с любой разметкой: гасим и поджигаем прозрачностью */
+.custom {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	line-height: 0;
+	opacity: 0.45;
+	transition: opacity 0.2s ease-out;
+}
+
+.button:not(.isActive):hover .custom {
+	opacity: 0.7;
+}
+
 /* Погасшая кнопка под курсором — лист чуть заливается */
 .button:not(.isActive):hover .leaf {
 	fill-opacity: 0.25;
@@ -102,6 +150,15 @@ const leafPath = getLeafShapePath('maple');
 	fill-opacity: 1;
 	stroke: none;
 	filter: drop-shadow(0 0 6px rgba(232, 163, 61, 0.6));
+}
+
+.isActive .image {
+	opacity: 1;
+	filter: drop-shadow(0 0 6px rgba(232, 163, 61, 0.6));
+}
+
+.isActive .custom {
+	opacity: 1;
 }
 
 .badge {
@@ -131,7 +188,9 @@ const leafPath = getLeafShapePath('maple');
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.leaf {
+	.leaf,
+	.image,
+	.custom {
 		transition: none;
 	}
 }

@@ -4,6 +4,8 @@ import type {DefineComponent} from 'vue';
 export interface LeavesFallTimedButtonProps {
 	/** Длительность листопада, с. По умолчанию — текущая длительность хука (`timedDurationSeconds`, изначально 10). */
 	durationSeconds?: number;
+	/** Ссылка на картинку-иконку: заменяет лист. Приоритет ниже слота. */
+	icon?: string;
 	/** Подпись под листом; без неё кнопка — только лист с цифрой длительности в углу. */
 	label?: string;
 	/** Подсказка и доступное имя кнопки. По умолчанию «Листья на N секунд». */

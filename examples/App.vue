@@ -1,14 +1,13 @@
 <script setup>
-/**
- * Страница-пример кнопок-клёнов и кнопок-пушинок: те же компоненты, что экспортирует seasons-fall-vue.
- * Состояние у кнопок общее на всё приложение: любая кнопка режима зажигает и гасит остальные кнопки того же режима.
- */
-import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, LeavesFallTimedButton, LeavesFallToggleButton} from '../src/index.js';
+/** Страница-пример кнопок: те же компоненты, что экспортирует seasons-fall-vue. */
+import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, LeavesFallTimedButton, LeavesFallToggleButton, SnowFall, SnowFallTimedButton, SnowFallToggleButton} from '../src/index.js';
 </script>
 
 <template>
 	<header class="toolbar">
 		<span class="toolbar__caption">Светлая шапка</span>
+		<SnowFallToggleButton label="Снег" />
+		<SnowFallTimedButton label="На 10 секунд" />
 		<LeavesFallToggleButton label="Листья" />
 		<LeavesFallTimedButton label="На 10 секунд" />
 		<FluffFallToggleButton label="Пух" />
@@ -17,6 +16,32 @@ import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, Leav
 
 	<header class="toolbar toolbar--dark">
 		<span class="toolbar__caption">Тёмная шапка</span>
+		<SnowFallToggleButton />
+		<SnowFallTimedButton
+			:duration-seconds="30"
+			title="Снегопад на полминуты"
+		/>
+		<SnowFallToggleButton
+			:size="56"
+			label="Крупная снежинка"
+		/>
+		<SnowFallToggleButton
+			icon="/flake-picture.svg"
+			label="Своя картинка"
+		/>
+		<SnowFallToggleButton label="Свой слот">
+			<svg
+				width="24"
+				height="24"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+			>
+				<path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19" />
+			</svg>
+		</SnowFallToggleButton>
 		<LeavesFallToggleButton />
 		<LeavesFallTimedButton
 			:duration-seconds="30"
@@ -25,6 +50,10 @@ import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, Leav
 		<LeavesFallToggleButton
 			:size="56"
 			label="Крупный лист"
+		/>
+		<LeavesFallToggleButton
+			icon="/leaf-picture.svg"
+			label="Своя картинка"
 		/>
 		<FluffFallToggleButton />
 		<FluffFallTimedButton
@@ -35,15 +64,23 @@ import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, Leav
 			:size="56"
 			label="Крупный пух"
 		/>
+		<FluffFallToggleButton
+			icon="/fluff-picture.svg"
+			label="Своя картинка"
+		/>
 	</header>
 
 	<main class="content">
-		<h1>Кнопки-клёны и кнопки-пушинки</h1>
+		<h1>Кнопки-снежинки, кнопки-клёны и кнопки-пушинки</h1>
 		<p>
 			Лист на кнопке — тот же контур, которым рисуются падающие клёны; пушинка — та же кисточка, что летит
-			в слое пуха. Погасшая кнопка — цветом текста приложения (на светлой и тёмной шапке она подстраивается сама),
-			горящая — залитый осенний лист или белая пушинка с подсветкой.
+			в слое пуха, а снежинка — контурная, о шести лучах. Погасшая кнопка — цветом текста приложения
+			(на светлой и тёмной шапке она подстраивается сама), горящая — залитая, с мягкой подсветкой.
 			Цифра в углу — длительность режима «на время»; пока идёт отсчёт, кнопка горит.
+		</p>
+		<p>
+			Иконку любой кнопки можно заменить: проп icon — картинка по ссылке, слот — любая разметка
+			(например, своя SVG-иконка), и слот приоритетнее. Своя иконка гаснет и загорается так же, как исходная.
 		</p>
 		<p>
 			Кнопка «на время» гаснет, как только отсчёт истёк, а уже запущенные частицы долетают.
@@ -52,6 +89,7 @@ import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, Leav
 		</p>
 	</main>
 
+	<SnowFall :settle="true" />
 	<LeavesFall :settle="true" />
 	<FluffFall :settle="true" />
 </template>

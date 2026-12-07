@@ -4,6 +4,8 @@ import type {DefineComponent} from 'vue';
 export interface FluffFallTimedButtonProps {
 	/** Длительность пуха, с. По умолчанию — текущая длительность хука (`timedDurationSeconds`, изначально 10). */
 	durationSeconds?: number;
+	/** Ссылка на картинку-иконку: заменяет пушинку. Приоритет ниже слота. */
+	icon?: string;
 	/** Подпись под пушинкой; без неё кнопка — только пушинка с цифрой длительности в углу. */
 	label?: string;
 	/** Подсказка и доступное имя кнопки. По умолчанию «Пух на N секунд». */

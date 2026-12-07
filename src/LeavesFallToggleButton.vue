@@ -1,13 +1,11 @@
 <script setup>
-/**
- * Кнопка-клён постоянного листопада: включает и выключает листья, горит, пока режим включён.
- * Включение прерывает листопад «на время»; выключение мягкое — оставшиеся листья долетают.
- * Состояние общее с <LeavesFall> и хуком useLeavesFall() на всё приложение.
- */
+/** Кнопка-клён постоянного листопада: включает и выключает листья, горит, пока режим включён. */
 import LeafButton from './LeafButton.vue';
 import {useLeavesFall} from './useFall.js';
 
 defineProps({
+	/** Ссылка на картинку-иконку: заменяет лист. Приоритет ниже слота. */
+	icon:  {type: String, default: undefined},
 	/** Подпись под листом; без неё кнопка — только лист. */
 	label: {type: String, default: undefined},
 	/** Подсказка и доступное имя кнопки. */
@@ -22,9 +20,12 @@ const {isEnabled, toggle} = useLeavesFall();
 <template>
 	<LeafButton
 		:is-active="isEnabled"
+		:icon="icon"
 		:label="label"
 		:title="title"
 		:size="size"
 		@click="toggle"
-	/>
+	>
+		<slot />
+	</LeafButton>
 </template>
