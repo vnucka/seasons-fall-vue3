@@ -33,6 +33,26 @@
 			color: #f9fafb;
 		}
 
+		/* Слот: кнопка без стилей библиотеки — сброс и вид задаёт страница, состояние — по aria-pressed */
+		.star-button {
+			display: inline-flex;
+			padding: 0;
+			border: 0;
+			background: none;
+			color: inherit;
+			cursor: pointer;
+			opacity: 0.45;
+			transition: opacity 0.2s ease-out;
+		}
+
+		.star-button:hover {
+			opacity: 0.7;
+		}
+
+		.star-button[aria-pressed="true"] {
+			opacity: 1;
+		}
+
 		.toolbar__caption {
 			margin-right: 12px;
 			font-size: 12px;

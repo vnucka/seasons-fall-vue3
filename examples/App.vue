@@ -29,7 +29,10 @@ import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, Leav
 			icon="/flake-picture.svg"
 			label="Своя картинка"
 		/>
-		<SnowFallToggleButton label="Свой слот">
+		<SnowFallToggleButton
+			class="star-button"
+			title="Своя иконка"
+		>
 			<svg
 				width="24"
 				height="24"
@@ -80,7 +83,9 @@ import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, Leav
 		</p>
 		<p>
 			Иконку любой кнопки можно заменить: проп icon — картинка по ссылке, слот — любая разметка
-			(например, своя SVG-иконка), и слот приоритетнее. Своя иконка гаснет и загорается так же, как исходная.
+			(например, своя SVG-иконка), и слот приоритетнее. Картинка гаснет и загорается так же, как исходная,
+			а со слотом кнопка выходит без стилей библиотеки: сброс и вид задаёт страница своим классом
+			(star-button ниже), состояние — по aria-pressed.
 		</p>
 		<p>
 			Кнопка «на время» гаснет, как только отсчёт истёк, а уже запущенные частицы долетают.

@@ -4,13 +4,13 @@ import LeafButton from './LeafButton.vue';
 import {useLeavesFall} from './useFall.js';
 
 defineProps({
-	/** Ссылка на картинку-иконку: заменяет лист. Приоритет ниже слота. */
+	/** Ссылка на картинку-иконку: заменяет лист. Со слотом не используется. */
 	icon:  {type: String, default: undefined},
-	/** Подпись под листом; без неё кнопка — только лист. */
+	/** Подпись под листом; без неё кнопка — только лист. Со слотом не рисуется. */
 	label: {type: String, default: undefined},
 	/** Подсказка и доступное имя кнопки. */
 	title: {type: String, default: 'Листья'},
-	/** Размер листа, px. */
+	/** Размер листа, px. Со слотом не используется. */
 	size:  {type: Number, default: undefined},
 });
 

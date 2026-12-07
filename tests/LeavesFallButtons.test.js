@@ -47,16 +47,17 @@ const loadVue = async () => {
  * @param {import('vue').Component} component
  * @param {Record<string, unknown>} [props]
  * @param {(h: Function) => unknown[]} [slotContent] Внутренности слота: vnode'ы, собранные через h.
+ * @param {string} [className] Класс проекта на кнопке: попадает в корневой элемент, как класс из шаблона проекта.
  *
  * @returns {Promise<{root: HTMLElement, app: {unmount: () => void}, button: HTMLButtonElement}>}
  */
-const mount = async (vue, component, props = {}, slotContent = null) => {
+const mount = async (vue, component, props = {}, slotContent = null, className = undefined) => {
 	const root = document.createElement('div');
 
 	document.body.append(root);
 
 	const app = vue.createApp({
-		render: () => vue.h(component, props, (slotContent ? {default: () => slotContent(vue.h)} : undefined)),
+		render: () => vue.h(component, {class: className, ...props}, (slotContent ? {default: () => slotContent(vue.h)} : undefined)),
 	});
 
 	app.mount(root);
@@ -185,22 +186,30 @@ describe('LeavesFallToggleButton', () => {
 		expect(button.getAttribute('aria-pressed')).toBe('false');
 	});
 
-	test('The slot replaces the leaf with custom markup', async () => {
-		const vue = await loadVue();
-		const {root, button} = await mount(vue, vue.leavesFallToggleButton, {}, (h) => [h('span', {class: 'custom-mark'}, 'Своя иконка')]);
+	test('The slot replaces the leaf with custom markup and leaves the button unstyled: only the project class lands on it', async () => {
+		const vue            = await loadVue();
+		const {root, button} = await mount(vue, vue.leavesFallToggleButton, {icon: './leaf.svg', label: 'Подпись', size: 64}, (h) => [h('span', {class: 'custom-mark'}, 'Своя иконка')], 'project-button');
+		const custom         = root.querySelector('.custom-mark');
 
-		expect(root.querySelector('.custom-mark').textContent).toBe('Своя иконка');
+		// Кнопка без классов библиотеки: на ней только класс проекта, а единственный ребёнок - разметка слота
+		expect(button.classList.length).toBe(1);
+		expect(button.classList.contains('project-button')).toBe(true);
+		expect(button.children.length).toBe(1);
+		expect(button.firstElementChild).toBe(custom);
+		expect(custom.textContent).toBe('Своя иконка');
+		// Иконка, подпись и размер со слотом не действуют
 		expect(root.querySelector('svg')).toBe(null);
 		expect(root.querySelector('img')).toBe(null);
+		expect(root.textContent).toBe('Своя иконка');
 		expect(button.getAttribute('aria-pressed')).toBe('false');
-	});
+		expect(button.getAttribute('title')).toBe('Листья');
 
-	test('The slot wins over the icon prop', async () => {
-		const vue = await loadVue();
-		const {root} = await mount(vue, vue.leavesFallToggleButton, {icon: './leaf.svg'}, (h) => [h('span', {class: 'custom-mark'})]);
+		// Кнопка по-прежнему переключает листопад: состояние читается по aria-pressed
+		button.click();
+		await vue.nextTick();
 
-		expect(root.querySelector('.custom-mark')).not.toBe(null);
-		expect(root.querySelector('img')).toBe(null);
+		expect(vue.useLeavesFall().isEnabled.value).toBe(true);
+		expect(button.getAttribute('aria-pressed')).toBe('true');
 	});
 
 	test('An empty slot (a v-if placeholder) falls back to the default leaf', async () => {
@@ -366,17 +375,19 @@ describe('LeavesFallTimedButton', () => {
 		expect(button.getAttribute('title')).toBe('Листья на 10 секунд');
 	});
 
-	test('The slot replaces the leaf, the badge stays on the custom markup', async () => {
-		const vue = await loadVue();
-		const {root} = await mount(vue, vue.leavesFallTimedButton, {}, (h) => [h('span', {class: 'custom-mark'}, 'Иконка')]);
+	test('The slot replaces the leaf: no badge and no label, the button unstyled', async () => {
+		const vue            = await loadVue();
+		const {root, button} = await mount(vue, vue.leavesFallTimedButton, {label: 'На минуту'}, (h) => [h('span', {class: 'custom-mark'}, 'Иконка')], 'project-button');
 
-		const custom = root.querySelector('.custom-mark');
-
-		expect(custom).not.toBe(null);
+		// Кнопка без классов библиотеки: только класс проекта и одна разметка слота
+		expect(button.classList.length).toBe(1);
+		expect(button.children.length).toBe(1);
+		expect(root.querySelector('.custom-mark').textContent).toBe('Иконка');
 		expect(root.querySelector('svg')).toBe(null);
 		expect(root.querySelector('img')).toBe(null);
-		// Цифра длительности — в углу своей разметки
-		expect(custom.parentElement.nextElementSibling.textContent).toBe('10');
+		// Ни цифры длительности, ни подписи
+		expect(root.textContent).toBe('Иконка');
+		expect(button.getAttribute('title')).toBe('Листья на 10 секунд');
 	});
 
 	test('The two buttons share one state: the continuous one interrupts the countdown and vice versa', async () => {

@@ -4,13 +4,13 @@ import SnowButton from './SnowButton.vue';
 import {useSnowFall} from './useFall.js';
 
 defineProps({
-	/** Ссылка на картинку-иконку: заменяет снежинку. Приоритет ниже слота. */
+	/** Ссылка на картинку-иконку: заменяет снежинку. Со слотом не используется. */
 	icon:  {type: String, default: undefined},
-	/** Подпись под снежинкой; без неё кнопка — только снежинка. */
+	/** Подпись под снежинкой; без неё кнопка — только снежинка. Со слотом не рисуется. */
 	label: {type: String, default: undefined},
 	/** Подсказка и доступное имя кнопки. */
 	title: {type: String, default: 'Снег'},
-	/** Размер снежинки, px. */
+	/** Размер снежинки, px. Со слотом не используется. */
 	size:  {type: Number, default: undefined},
 });
 

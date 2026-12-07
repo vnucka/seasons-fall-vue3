@@ -1,6 +1,6 @@
 {
 	"name": "seasons-fall-vue",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"description": "Vue 3-адаптер для seasons-fall: слои SnowFall, LeavesFall и FluffFall, кнопки-снежинки, кнопки-клёны, кнопки-пушинки и хуки useSnowFall() / useLeavesFall() / useFluffFall() с общим состоянием на всё приложение",
 	"author": {
 		"name": "Александр Галюк",
@@ -30,30 +30,32 @@
 	},
 	"bugs": "https://github.com/vnucka/seasons-fall-vue3/issues",
 	"type": "module",
-	"main": "./src/index.js",
-	"module": "./src/index.js",
+	"main": "./dist/index.cjs",
+	"module": "./dist/index.mjs",
 	"types": "./types/index.d.ts",
 	"exports": {
 		".": {
 			"types": "./types/index.d.ts",
-			"import": "./src/index.js",
-			"default": "./src/index.js"
+			"import": "./dist/index.mjs",
+			"require": "./dist/index.cjs"
 		},
+		"./dist/index.css": "./dist/index.css",
 		"./package.json": "./package.json"
 	},
 	"files": [
-		"src",
+		"dist",
 		"types"
 	],
-	"sideEffects": false,
 	"engines": {
 		"node": ">=18"
 	},
 	"scripts": {
+		"pretest": "npm run build:dist",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"check": "tsc -p tsconfig.json && node scripts/copy-vue-types.js && tsc -p tsconfig.types.json",
 		"build": "vite build --config examples/vite.config.js",
+		"build:dist": "node scripts/build.mjs",
 		"prepublishOnly": "npm run check && npm test"
 	},
 	"peerDependencies": {
@@ -62,7 +64,9 @@
 	},
 	"devDependencies": {
 		"@vitejs/plugin-vue": "6.0.9",
+		"esbuild": "0.28.2",
 		"happy-dom": "20.14.5",
+		"postcss": "8.5.34",
 		"seasons-fall": "^1.0.0",
 		"typescript": "5.9.3",
 		"vite": "8.4.1",
