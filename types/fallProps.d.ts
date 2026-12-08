@@ -70,18 +70,24 @@ export namespace fallProps {
         let _default_11: undefined;
         export { _default_11 as default };
     }
-    namespace settle {
-        let type_12: (BooleanConstructor | ObjectConstructor)[];
+    namespace exclude {
+        let type_12: (StringConstructor | ArrayConstructor)[];
         export { type_12 as type };
-        let _default_12: boolean;
+        let _default_12: undefined;
         export { _default_12 as default };
+    }
+    namespace settle {
+        let type_13: (BooleanConstructor | ObjectConstructor)[];
+        export { type_13 as type };
+        let _default_13: boolean;
+        export { _default_13 as default };
     }
 }
 export namespace leavesFallProps {
     namespace shapes {
-        let type_13: ArrayConstructor;
-        export { type_13 as type };
-        let _default_13: undefined;
-        export { _default_13 as default };
+        let type_14: ArrayConstructor;
+        export { type_14 as type };
+        let _default_14: undefined;
+        export { _default_14 as default };
     }
 }

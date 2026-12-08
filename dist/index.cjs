@@ -1,4 +1,4 @@
-/*! seasons-fall-vue v1.2.2 - MIT License - Copyright (c) 2026 Александр Галюк - https://github.com/vnucka/seasons-fall-vue3 */
+/*! seasons-fall-vue v1.3.0 - MIT License - Copyright (c) 2026 Александр Галюк - https://github.com/vnucka/seasons-fall-vue3 */
 "use strict";
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -85,6 +85,11 @@ var fallProps = {
    * на процессор. Траектории частиц не меняются.
    */
   fps: { type: Number, default: void 0 },
+  /**
+   * CSS-селекторы элементов, над которыми осадки не рисуются: один селектор либо массив. Области следуют за элементами
+   * при скролле и ресайзе; ненайденные элементы и некорректные селекторы игнорируются. По умолчанию выключено.
+   */
+  exclude: { type: [String, Array], default: void 0 },
   /**
    * Оседают ли частицы внизу экрана: снег — «барханами», листья и пух — ковром. Покров растёт от долетевших частиц
    * и тает со временем, не вырастая выше ~48 px (для листьев и пуха ~24 px), поэтому не закрывает контент. По умолчанию false.

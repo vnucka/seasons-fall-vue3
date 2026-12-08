@@ -7,7 +7,7 @@ Vue 3-адаптер для [seasons-fall](https://github.com/vnucka/seasons-fal
 - **Хуки** - `useSnowFall()`, `useLeavesFall()`, `useFluffFall()`: состояние и управление из кода, для своей кнопки.
 
 Ядро - зависимость адаптера: частицы, слои, таймер и ветер живут в `seasons-fall`.
-Параметры осадков (`count`, `wind`, `settle`, `speedMultiplier`, `pixelRatio`, `fps`…) - те же, [описаны в его README](https://github.com/vnucka/seasons-fall#параметры-осадков). Явный `count` ядро обрезает до 2000 (`MAX_COUNT` в seasons-fall 1.2.0+) - от случайной перегрузки страницы.
+Параметры осадков (`count`, `wind`, `settle`, `speedMultiplier`, `pixelRatio`, `fps`, `exclude`…) - те же, [описаны в его README](https://github.com/vnucka/seasons-fall#параметры-осадков). Явный `count` ядро обрезает до 2000 (`MAX_COUNT` в seasons-fall 1.2.0+) - от случайной перегрузки страницы.
 
 Что умеет:
 - Состояние общее на всё приложение: кнопки в шапке, слой и хук одного вида видят одно и то же.
@@ -31,10 +31,10 @@ npm i seasons-fall-vue
 Из GitHub, без реестра (нужен `git`):
 
 ```bash
-npm i github:vnucka/seasons-fall-vue3#v1.2.1 github:vnucka/seasons-fall#v1.1.0
+npm i github:vnucka/seasons-fall-vue3#v1.3.0 github:vnucka/seasons-fall#v1.3.0
 ```
 
-`#v1.2.1` - теги релизов, подойдёт и `#semver:^1.0.0`.
+`#v1.3.0` - теги релизов, подойдёт и `#semver:^1.0.0`.
 
 Нужен `vue ^3.3`.
 Адаптер собран: `dist/index.mjs` (ESM - для сборщиков и Node) и `dist/index.cjs` (CommonJS - для `require`), без `.vue`-файлов - Nuxt 3, Vite и Vue CLI подхватывают его без `build.transpile` и какой-либо настройки.

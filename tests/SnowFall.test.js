@@ -185,6 +185,23 @@ describe('SnowFall component', () => {
 		expect(getLastContext().clearRect).toHaveBeenCalledTimes(10);
 	});
 
+	test('exclude prop cuts the element out of the layer: the snow stays behind it', async () => {
+		const {snowFallComponent, createApp, nextTick} = await loadVue();
+		const card = document.createElement('div');
+		const root = document.createElement('div');
+
+		card.id = 'news';
+		card.getBoundingClientRect = () => ({left: 10, top: 20, right: 110, bottom: 60});
+		document.body.appendChild(card);
+
+		createApp(snowFallComponent, {enabled: true, count: 2, exclude: '#news'}).mount(root);
+		await nextTick();
+		runFrame(16);
+
+		// Запас 1 px и округление наружу: 10…110 × 20…60 -> 9…111 × 19…61
+		expect(getLastContext().clearRect).toHaveBeenCalledWith(9, 19, 102, 42);
+	});
+
 	test('A palette prop reaches the layer: flakes come in the palette colors', async () => {
 		const {snowFallComponent, createApp, nextTick} = await loadVue();
 		const root = document.createElement('div');
