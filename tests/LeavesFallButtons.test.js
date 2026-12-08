@@ -194,6 +194,8 @@ describe('LeavesFallToggleButton', () => {
 		// Кнопка без классов библиотеки: на ней только класс проекта, а единственный ребёнок - разметка слота
 		expect(button.classList.length).toBe(1);
 		expect(button.classList.contains('project-button')).toBe(true);
+		// Ни одного атрибута style: со слотом библиотека не стилизует кнопку вообще — только класс проекта
+		expect(button.hasAttribute('style')).toBe(false);
 		expect(button.children.length).toBe(1);
 		expect(button.firstElementChild).toBe(custom);
 		expect(custom.textContent).toBe('Своя иконка');

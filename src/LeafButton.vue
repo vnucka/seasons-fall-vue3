@@ -97,47 +97,40 @@ const leafPath = getLeafShapePath('maple');
 	line-height: 0;
 }
 
+/* Погасшая кнопка — контур клёна цветом текста приложения */
 .leaf {
 	display: block;
 	width: 100%;
 	height: 100%;
-	fill: currentColor;
-	fill-opacity: 0;
+	fill: none;
 	stroke: currentColor;
 	stroke-width: 0.04;
 	stroke-linejoin: round;
-	transition: fill-opacity 0.2s ease-out;
+	transition: fill 0.2s ease-out, filter 0.2s ease-out;
 }
 
-/* Своя картинка: та же логика яркости, что у листа */
+/* Своя картинка: под курсором не меняется, горит подсветкой, как лист */
 .image {
 	display: block;
 	width: 100%;
 	height: 100%;
 	object-fit: contain;
-	opacity: 0.45;
-	transition: opacity 0.2s ease-out;
+	transition: filter 0.2s ease-out;
 }
 
-.button:not(.isActive):hover .image {
-	opacity: 0.7;
-}
-
-/* Погасшая кнопка под курсором — лист чуть заливается */
+/* Погасшая кнопка под курсором — лист заливается цветом текста */
 .button:not(.isActive):hover .leaf {
-	fill-opacity: 0.25;
+	fill: currentColor;
 }
 
 /* Горящая кнопка — залитый осенний лист с подсветкой */
 .isActive .leaf {
 	fill: var(--seasons-fall-leaf-color, #e8a33d);
-	fill-opacity: 1;
 	stroke: none;
 	filter: drop-shadow(0 0 6px rgba(232, 163, 61, 0.6));
 }
 
 .isActive .image {
-	opacity: 1;
 	filter: drop-shadow(0 0 6px rgba(232, 163, 61, 0.6));
 }
 

@@ -123,7 +123,17 @@ const common = {
 await build({...common, format: 'esm', outfile: 'dist/index.mjs'});
 await build({...common, format: 'cjs', outfile: 'dist/index.cjs'});
 
-// Файл стилей для SSR-проектов: баннер и по блоку на SFC; порядок - как в сборке
-const cssFile = [banner, ...[...compiledStyles.values()].map(({file, css}) => (`/* src/${basename(file)} */\n${css}`))].join('\n');
+/**
+ * Сортирует блоки стилей по имени файла: esbuild грузит модули параллельно, и порядок onLoad от запуска к запуску отличается.
+ *
+ * @param {{file: string, css: string}} a
+ * @param {{file: string, css: string}} b
+ *
+ * @returns {number}
+ */
+const byFile = (a, b) => (a.file < b.file ? -1 : (a.file > b.file ? 1 : 0));
+
+// Файл стилей для SSR-проектов: баннер и по блоку на SFC, блоки - по алфавиту имён файлов
+const cssFile = [banner, ...[...compiledStyles.values()].sort(byFile).map(({file, css}) => (`/* src/${basename(file)} */\n${css}`))].join('\n');
 
 writeFileSync('dist/index.css', cssFile + '\n');

@@ -70,12 +70,6 @@ const fluff = getFluffShape('tuft', 1);
 							:cy="fluff.core.y"
 							:r="fluff.core.radius"
 						/>
-						<circle
-							:class="$style.core"
-							:cx="fluff.core.x"
-							:cy="fluff.core.y"
-							:r="(fluff.core.radius * 0.6)"
-						/>
 						<path
 							:class="$style.hairs"
 							:d="fluff.path"
@@ -130,47 +124,35 @@ const fluff = getFluffShape('tuft', 1);
 	transition: filter 0.2s ease-out;
 }
 
-/* Погасшая кнопка — полупрозрачная пушинка цветом текста приложения */
-.hairs,
-.core,
-.seed {
-	fill: currentColor;
-	transition: fill 0.2s ease-out, fill-opacity 0.2s ease-out;
-}
-
+/* Погасшая кнопка — пушинка цветом текста приложения: волоски залиты, ядро — контур, семечко — цветом семечка в любом состоянии */
 .hairs {
-	fill-opacity: 0.4;
+	fill: currentColor;
+	transition: fill 0.2s ease-out;
 }
 
 .core {
-	fill-opacity: 0.25;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 0.03;
+	transition: fill 0.2s ease-out, stroke 0.2s ease-out;
 }
 
 .seed {
-	fill-opacity: 0.9;
+	fill: var(--seasons-fall-fluff-seed-color, #6e553c);
 }
 
-/* Своя картинка: та же логика яркости, что у пушинки */
+/* Своя картинка: под курсором не меняется, горит подсветкой, как пушинка */
 .image {
 	display: block;
 	width: 100%;
 	height: 100%;
 	object-fit: contain;
-	opacity: 0.45;
-	transition: opacity 0.2s ease-out;
+	transition: filter 0.2s ease-out;
 }
 
-.button:not(.isActive):hover .image {
-	opacity: 0.7;
-}
-
-/* Погасшая кнопка под курсором — пушинка уплотняется */
-.button:not(.isActive):hover .hairs {
-	fill-opacity: 0.65;
-}
-
+/* Погасшая кнопка под курсором — ядро заливается цветом текста */
 .button:not(.isActive):hover .core {
-	fill-opacity: 0.4;
+	fill: currentColor;
 }
 
 /* Горящая кнопка — белая пушинка с подсветкой */
@@ -179,7 +161,6 @@ const fluff = getFluffShape('tuft', 1);
 }
 
 .isActive .image {
-	opacity: 1;
 	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 6px rgba(255, 255, 255, 0.6));
 }
 
@@ -188,17 +169,8 @@ const fluff = getFluffShape('tuft', 1);
 	fill: var(--seasons-fall-fluff-color, #ffffff);
 }
 
-.isActive .hairs {
-	fill-opacity: 0.75;
-}
-
 .isActive .core {
-	fill-opacity: 1;
-}
-
-.isActive .seed {
-	fill: var(--seasons-fall-fluff-seed-color, #6e553c);
-	fill-opacity: 1;
+	stroke: var(--seasons-fall-fluff-color, #ffffff);
 }
 
 .badge {
@@ -231,8 +203,7 @@ const fluff = getFluffShape('tuft', 1);
 	.fluff,
 	.image,
 	.hairs,
-	.core,
-	.seed {
+	.core {
 		transition: none;
 	}
 }

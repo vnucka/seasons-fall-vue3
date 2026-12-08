@@ -43,13 +43,14 @@ describe('dist/: the compiled package in Node (SSR)', () => {
 		expect('undefined' === typeof globalThis.document).toBe(true);
 	});
 
-	test('A slotted button comes out unstyled: the project class only, no library classes', async () => {
+	test('A slotted button comes out unstyled: the project class only, no library classes, no style attribute', async () => {
 		const {SnowFallToggleButton} = require('../dist/index.cjs');
 		const html                   = await render(SnowFallToggleButton, {}, 'project-button', (h) => [h('span', {class: 'mark'}, 'Своя иконка')]);
 
 		expect(html).toContain('class="project-button"');
 		expect(html).toContain('<span class="mark">Своя иконка</span>');
 		expect(html).not.toContain('sf-');
+		expect(html).not.toContain(' style="');
 		expect(html).toContain('aria-pressed="false"');
 	});
 
@@ -89,6 +90,8 @@ describe('dist/: the compiled package in Node (SSR)', () => {
 		expect(file).toContain('.sf-snow-button__button');
 		expect(file).toContain('.sf-leaf-button__leaf');
 		expect(file).toContain('.sf-fluff-button__fluff');
+		// Кнопки непрозрачны в любом состоянии: ни opacity у картинок, ни fill-opacity у контуров
+		expect(file).not.toContain('opacity');
 		expect('undefined' === typeof globalThis.document).toBe(true);
 	});
 });

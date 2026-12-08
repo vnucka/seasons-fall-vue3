@@ -105,30 +105,27 @@ const hasCustomIcon = useSlotContent('default');
 	transition: filter 0.2s ease-out;
 }
 
-/* Погасшая кнопка — снежинка цветом текста приложения, полупрозрачная */
+/* Погасшая кнопка — снежинка цветом текста приложения; обводка нулевой ширины, под курсором утолщается */
 .flake path {
 	fill: currentColor;
-	fill-opacity: 0.4;
-	transition: fill 0.2s ease-out, fill-opacity 0.2s ease-out;
+	stroke: currentColor;
+	stroke-width: 0;
+	stroke-linejoin: round;
+	transition: fill 0.2s ease-out, stroke 0.2s ease-out, stroke-width 0.2s ease-out;
 }
 
-/* Погасшая кнопка под курсором — снежинка уплотняется */
+/* Погасшая кнопка под курсором — контур снежинки утолщается */
 .button:not(.isActive):hover .flake path {
-	fill-opacity: 0.65;
+	stroke-width: 1;
 }
 
-/* Своя картинка: та же логика яркости, что у снежинки */
+/* Своя картинка: под курсором не меняется, горит подсветкой, как снежинка */
 .image {
 	display: block;
 	width: 100%;
 	height: 100%;
 	object-fit: contain;
-	opacity: 0.45;
-	transition: opacity 0.2s ease-out;
-}
-
-.button:not(.isActive):hover .image {
-	opacity: 0.7;
+	transition: filter 0.2s ease-out;
 }
 
 /* Горящая кнопка — белая снежинка с подсветкой */
@@ -138,11 +135,11 @@ const hasCustomIcon = useSlotContent('default');
 
 .isActive .flake path {
 	fill: var(--seasons-fall-snow-color, #ffffff);
-	fill-opacity: 1;
+	stroke: var(--seasons-fall-snow-color, #ffffff);
+	stroke-width: 0;
 }
 
 .isActive .image {
-	opacity: 1;
 	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 6px rgba(255, 255, 255, 0.6));
 }
 

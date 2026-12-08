@@ -103,11 +103,13 @@ describe('FluffFallToggleButton', () => {
 		expect(svg.getAttribute('viewBox')).toBe('-0.55 -0.55 1.1 1.1');
 		// Волоски — тем же контуром, что первый спрайт слоя
 		expect(svg.querySelector('path').getAttribute('d')).toBe(tuft.path);
-		// Ядро — двумя кругами (плотнее к центру), семечко — вытянутый эллипс в основании веера
-		expect(circles).toHaveLength(2);
+		// Ядро — круг (погасшая кнопка — контур, под курсором и горящая — заливка), семечко — вытянутый эллипс в основании веера
+		expect(circles).toHaveLength(1);
 		expect(circles[0].getAttribute('cx')).toBe(String(tuft.core.x));
 		expect(circles[0].getAttribute('cy')).toBe(String(tuft.core.y));
 		expect(circles[0].getAttribute('r')).toBe(String(tuft.core.radius));
+		// Никакой прозрачности: у ядра и семечка нет атрибута fill-opacity
+		expect(svg.querySelector('[fill-opacity]')).toBe(null);
 		expect(ellipse.getAttribute('rx')).toBe(String(tuft.seed.radiusX));
 		expect(ellipse.getAttribute('ry')).toBe(String(tuft.seed.radiusY));
 		// Погасшая кнопка без подписи — только пушинка
@@ -207,6 +209,8 @@ describe('FluffFallToggleButton', () => {
 		// Кнопка без классов библиотеки: на ней только класс проекта, а единственный ребёнок - разметка слота
 		expect(button.classList.length).toBe(1);
 		expect(button.classList.contains('project-button')).toBe(true);
+		// Ни одного атрибута style: со слотом библиотека не стилизует кнопку вообще — только класс проекта
+		expect(button.hasAttribute('style')).toBe(false);
 		expect(button.children.length).toBe(1);
 		expect(button.firstElementChild).toBe(custom);
 		expect(custom.textContent).toBe('Своя иконка');

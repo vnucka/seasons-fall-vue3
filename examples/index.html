@@ -33,7 +33,8 @@
 			color: #f9fafb;
 		}
 
-		/* Слот: кнопка без стилей библиотеки — сброс и вид задаёт страница, состояние — по aria-pressed */
+		/* Слот: кнопка без стилей библиотеки — сброс и вид задаёт страница без прозрачности: контур утолщается под курсором,
+		   горит цветом снежинки с подсветкой; состояние — по aria-pressed */
 		.star-button {
 			display: inline-flex;
 			padding: 0;
@@ -41,16 +42,21 @@
 			background: none;
 			color: inherit;
 			cursor: pointer;
-			opacity: 0.45;
-			transition: opacity 0.2s ease-out;
 		}
 
-		.star-button:hover {
-			opacity: 0.7;
+		.star-button svg {
+			stroke-width: 1.5;
+			transition: stroke 0.2s ease-out, stroke-width 0.2s ease-out, filter 0.2s ease-out;
 		}
 
-		.star-button[aria-pressed="true"] {
-			opacity: 1;
+		.star-button:hover svg {
+			stroke-width: 2.5;
+		}
+
+		.star-button[aria-pressed="true"] svg {
+			stroke: var(--seasons-fall-snow-color, #ffffff);
+			stroke-width: 2.5;
+			filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 6px rgba(255, 255, 255, 0.6));
 		}
 
 		.toolbar__caption {
