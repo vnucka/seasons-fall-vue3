@@ -11,6 +11,15 @@ import {createFall, createTimedFall, fluffFallKind, leavesFallKind, skipUndefine
 const DEFAULT_TIMED_DURATION_SECONDS = 10;
 
 /**
+ * Есть ли в окружении документ: на сервере (SSR) слой не создаётся, поэтому и общее состояние вида там не нужно.
+ *
+ * @returns {boolean}
+ */
+const hasDocument = () => {
+	return ('undefined' !== typeof document && 'undefined' !== typeof window);
+};
+
+/**
  * Интерфейс параметров хука: параметры осадков и признак автозапуска.
  *
  * @typedef {FallParams & {autoStart?: boolean}} UseFallParams
@@ -66,6 +75,36 @@ const DEFAULT_TIMED_DURATION_SECONDS = 10;
  *
  * @typedef {Omit<FallHook, 'update'> & {update: (params: LeafParams) => void}} LeavesFallHook
  */
+
+/**
+ * Создать «пустышку» хука для сервера (SSR): отдельную на каждый вызов, со всеми выключенными состояниями
+ * и методами, которые ничего не делают. Слоя на сервере нет, поэтому «выключено» — единственное честное состояние,
+ * а общий контроллер здесь не нужен: он жил бы в модуле весь процесс Node и делился бы между запросами.
+ *
+ * @returns {FallHook}
+ */
+const createInertFall = () => {
+	/** Метод-пустышка: принимает любые аргументы и ничего не делает. */
+	const noop = () => {};
+
+	return {
+		isActive:             ref(false),
+		isFinishing:          ref(false),
+		isEnabled:            ref(false),
+		isTimedRunning:       ref(false),
+		timedDurationSeconds: ref(DEFAULT_TIMED_DURATION_SECONDS),
+		enable:      noop,
+		disable:     noop,
+		toggle:      noop,
+		startTimed:  noop,
+		stopTimed:   noop,
+		toggleTimed: noop,
+		pause:       noop,
+		resume:      noop,
+		update:      noop,
+		stop:        noop,
+	};
+};
 
 /**
  * Создать общий контроллер осадков одного вида: слой и состояние одни на всё приложение, какие бы компоненты их ни запросили.
@@ -341,6 +380,10 @@ import.meta.hot?.dispose(() => {
  * и слой в любом месте приложения видят одни и те же isEnabled, isTimedRunning и т. д.
  * Два режима взаимоисключающие, слой вида всегда один, любое выключение мягкое (частицы долетают до низа).
  * Вызванный вне setup() хук не следит за жизненным циклом: остановка — забота вызывающего.
+ * На сервере (SSR) хук ничего не делает: возвращает пустышку с выключенными состояниями и методами-заглушками —
+ * общее состояние вида на сервере не создаётся, иначе один процесс Node делил бы его между запросами. Кнопки
+ * поэтому всегда выходят на сервере выключенными; чтобы разметка сервера и клиента совпадала, включайте осадки
+ * в onMounted (или через autoStart внутри setup — он срабатывает там же), а не на уровне модуля.
  *
  * @example
  * import {useFall} from 'seasons-fall-vue';
@@ -355,6 +398,11 @@ import.meta.hot?.dispose(() => {
  * @returns {FallHook}
  */
 export const useFall = (kind, params = {}) => {
+	if (false === hasDocument()) {
+		// На сервере (SSR) общее состояние не создаётся: каждый вызов получает свою пустышку
+		return createInertFall();
+	}
+
 	const {autoStart = false, ...fallParams} = params;
 
 	/** Общий контроллер вида осадков. */
@@ -441,12 +489,17 @@ export const useFluffFall = (params = {}) => {
  * Логика компонента-слоя (<SnowFall>, <LeavesFall>, <FluffFall>): связывает его пропсы с общим состоянием вида.
  * Проп enabled — дефолтное состояние: включает постоянный режим при монтировании, дальше решает только хук.
  * Параметры из пропсов применяются к слою на лету. При размонтировании слоя осадки снимаются, а оба режима сбрасываются.
+ * На сервере (SSR) ничего не делает: слоя там нет, и пропсы связывать не с чем.
  *
  * @template {Particle} T Частица вида.
  * @param {FallKind<T>} kind
  * @param {Readonly<FallComponentProps>} props
  */
 export const useFallComponent = (kind, props) => {
+	if (false === hasDocument()) {
+		return;
+	}
+
 	/** Хук осадков вида: слой и состояние общие на всё приложение. */
 	const fall = useFall(kind);
 

@@ -1,4 +1,4 @@
-/*! seasons-fall-vue v1.2.1 - MIT License - Copyright (c) 2026 Александр Галюк - https://github.com/vnucka/seasons-fall-vue3 */
+/*! seasons-fall-vue v1.2.2 - MIT License - Copyright (c) 2026 Александр Галюк - https://github.com/vnucka/seasons-fall-vue3 */
 "use strict";
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -48,7 +48,10 @@ var fallProps = {
    * переключается только хуком (useSnowFall, useLeavesFall, useFluffFall — кнопкой). На режим «на N секунд» не влияет.
    */
   enabled: { type: Boolean, default: false },
-  /** Количество частиц (снежинок, листьев, пушинок). Если не задано — рассчитывается по площади экрана. */
+  /**
+   * Количество частиц (снежинок, листьев, пушинок). Если не задано — рассчитывается по площади экрана.
+   * Явное значение ядро обрезает до 2000 (MAX_COUNT в seasons-fall) — от случайной перегрузки страницы.
+   */
   count: { type: Number, default: void 0 },
   /** Минимальный размер частицы, px: диаметр снежинки, длина листа, размер пушинки. */
   minSize: { type: Number, default: void 0 },
@@ -103,6 +106,30 @@ var leavesFallProps = {
 var import_vue = require("vue");
 var import_seasons_fall = require("seasons-fall");
 var DEFAULT_TIMED_DURATION_SECONDS = 10;
+var hasDocument = () => {
+  return "undefined" !== typeof document && "undefined" !== typeof window;
+};
+var createInertFall = () => {
+  const noop = () => {
+  };
+  return {
+    isActive: (0, import_vue.ref)(false),
+    isFinishing: (0, import_vue.ref)(false),
+    isEnabled: (0, import_vue.ref)(false),
+    isTimedRunning: (0, import_vue.ref)(false),
+    timedDurationSeconds: (0, import_vue.ref)(DEFAULT_TIMED_DURATION_SECONDS),
+    enable: noop,
+    disable: noop,
+    toggle: noop,
+    startTimed: noop,
+    stopTimed: noop,
+    toggleTimed: noop,
+    pause: noop,
+    resume: noop,
+    update: noop,
+    stop: noop
+  };
+};
 var createSharedFall = (kind) => {
   const scope = (0, import_vue.effectScope)(true);
   const isActive = (0, import_vue.ref)(false);
@@ -234,6 +261,9 @@ var pickFallParams = (props) => {
   return Object.fromEntries(entries);
 };
 var useFall = (kind, params = {}) => {
+  if (false === hasDocument()) {
+    return createInertFall();
+  }
   const { autoStart = false, ...fallParams } = params;
   const fall = getSharedFall(kind);
   if (0 < Object.keys(fallParams).length) {
@@ -265,6 +295,9 @@ var useFluffFall = (params = {}) => {
   return useFall(import_seasons_fall.fluffFallKind, params);
 };
 var useFallComponent = (kind, props) => {
+  if (false === hasDocument()) {
+    return;
+  }
   const fall = useFall(kind);
   const fallParams = (0, import_vue.computed)(() => pickFallParams(props));
   (0, import_vue.onMounted)(() => {

@@ -1,4 +1,4 @@
-/*! seasons-fall-vue v1.2.1 - MIT License - Copyright (c) 2026 Александр Галюк - https://github.com/vnucka/seasons-fall-vue3 */
+/*! seasons-fall-vue v1.2.2 - MIT License - Copyright (c) 2026 Александр Галюк - https://github.com/vnucka/seasons-fall-vue3 */
 
 // src/FluffFall.vue
 import { fluffFallKind as fluffFallKind2 } from "seasons-fall";
@@ -11,7 +11,10 @@ var fallProps = {
    * переключается только хуком (useSnowFall, useLeavesFall, useFluffFall — кнопкой). На режим «на N секунд» не влияет.
    */
   enabled: { type: Boolean, default: false },
-  /** Количество частиц (снежинок, листьев, пушинок). Если не задано — рассчитывается по площади экрана. */
+  /**
+   * Количество частиц (снежинок, листьев, пушинок). Если не задано — рассчитывается по площади экрана.
+   * Явное значение ядро обрезает до 2000 (MAX_COUNT в seasons-fall) — от случайной перегрузки страницы.
+   */
   count: { type: Number, default: void 0 },
   /** Минимальный размер частицы, px: диаметр снежинки, длина листа, размер пушинки. */
   minSize: { type: Number, default: void 0 },
@@ -66,6 +69,30 @@ var leavesFallProps = {
 import { computed, effectScope, getCurrentInstance, onMounted, onUnmounted, ref, watch } from "vue";
 import { createFall, createTimedFall, fluffFallKind, leavesFallKind, skipUndefinedParams, snowFallKind } from "seasons-fall";
 var DEFAULT_TIMED_DURATION_SECONDS = 10;
+var hasDocument = () => {
+  return "undefined" !== typeof document && "undefined" !== typeof window;
+};
+var createInertFall = () => {
+  const noop = () => {
+  };
+  return {
+    isActive: ref(false),
+    isFinishing: ref(false),
+    isEnabled: ref(false),
+    isTimedRunning: ref(false),
+    timedDurationSeconds: ref(DEFAULT_TIMED_DURATION_SECONDS),
+    enable: noop,
+    disable: noop,
+    toggle: noop,
+    startTimed: noop,
+    stopTimed: noop,
+    toggleTimed: noop,
+    pause: noop,
+    resume: noop,
+    update: noop,
+    stop: noop
+  };
+};
 var createSharedFall = (kind) => {
   const scope = effectScope(true);
   const isActive = ref(false);
@@ -197,6 +224,9 @@ var pickFallParams = (props) => {
   return Object.fromEntries(entries);
 };
 var useFall = (kind, params = {}) => {
+  if (false === hasDocument()) {
+    return createInertFall();
+  }
   const { autoStart = false, ...fallParams } = params;
   const fall = getSharedFall(kind);
   if (0 < Object.keys(fallParams).length) {
@@ -228,6 +258,9 @@ var useFluffFall = (params = {}) => {
   return useFall(fluffFallKind, params);
 };
 var useFallComponent = (kind, props) => {
+  if (false === hasDocument()) {
+    return;
+  }
   const fall = useFall(kind);
   const fallParams = computed(() => pickFallParams(props));
   onMounted(() => {

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import {describe, expect, test} from 'vitest';
+import {describe, expect, test, vi} from 'vitest';
 
 describe('In an environment without a document (server, SSR)', () => {
 	test('The package root exports the components and hooks', async () => {
@@ -52,5 +52,41 @@ describe('In an environment without a document (server, SSR)', () => {
 		expect(fluff.isActive.value).toBe(false);
 		expect(fluff.isEnabled.value).toBe(false);
 		expect(fluff.isTimedRunning.value).toBe(false);
+	});
+
+	test('Hook calls on the server share no state: each call gets its own inert hook, and no call lights another', async () => {
+		const {useSnowFall} = await import('../src/index.js');
+
+		const first  = useSnowFall({autoStart: true, count: 10});
+		const second = useSnowFall();
+
+		// На клиенте autoStart вне компонента включил бы снег сразу; на сервере не происходит ничего
+		expect(first.isEnabled.value).toBe(false);
+
+		first.enable();
+		first.startTimed(1);
+		first.toggle();
+
+		expect(first.isEnabled.value).toBe(false);
+		expect(first.isTimedRunning.value).toBe(false);
+		expect(second.isEnabled.value).toBe(false);
+		expect(first).not.toBe(second);
+	});
+
+	test('Nothing on the server arms a timer', async () => {
+		const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
+		const {useSnowFall} = await import('../src/index.js');
+		const snow          = useSnowFall({autoStart: true});
+
+		snow.startTimed(1);
+
+		// Watcher-ы Vue срабатывают в микрозадаче — даём очереди доделаться до проверки
+		await new Promise((resolve) => {
+			setImmediate(resolve);
+		});
+
+		expect(setTimeoutSpy).not.toHaveBeenCalled();
+
+		setTimeoutSpy.mockRestore();
 	});
 });

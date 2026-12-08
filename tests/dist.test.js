@@ -54,6 +54,26 @@ describe('dist/: the compiled package in Node (SSR)', () => {
 		expect(html).toContain('aria-pressed="false"');
 	});
 
+	test('A module-scope autoStart on the server leaves the next request untouched: the layer enables nothing and the buttons come out off', async () => {
+		const {SnowFall, SnowFallToggleButton, useSnowFall} = require('../dist/index.cjs');
+
+		// Так включают снег на клиенте: хук на уровне модуля с autoStart. На сервере это не должно зажечь кнопки следующих запросов
+		const snow = useSnowFall({autoStart: true});
+
+		snow.startTimed(5);
+		snow.update({count: 1000});
+
+		const layer = await render(SnowFall, {enabled: true, count: 1000, wind: 80});
+		const next  = await render(SnowFallToggleButton);
+
+		expect(layer).toBe('<!---->');
+		expect(next).toContain('aria-pressed="false"');
+		expect(next).not.toContain('aria-pressed="true"');
+		expect(next).not.toContain('sf-snow-button__isActive');
+		expect(snow.isEnabled.value).toBe(false);
+		expect(snow.isTimedRunning.value).toBe(false);
+	});
+
 	test('The ESM entry imports in Node and exposes the same API', async () => {
 		const api = await import('../dist/index.mjs');
 
