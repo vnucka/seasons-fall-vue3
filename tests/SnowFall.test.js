@@ -1,6 +1,6 @@
 /* eslint-disable vue/one-component-per-file -- тесты монтируют несколько служебных компонентов с хуком */
 import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest';
-import {getCanvas, getLastContext, installBrowserMocks, runFrame, runFrames} from './helpers.js';
+import {getCanvas, getLastContext, installBrowserMocks, runFrame, runFrames, trackAlpha} from './helpers.js';
 
 /** Длительность кадра в тестах, мс: равна пределу контроллера, поэтому снежинки летят с полной скоростью. */
 const FRAME_MS = 50;
@@ -147,6 +147,30 @@ describe('SnowFall component', () => {
 		await nextTick();
 
 		expect(getCanvas().style.zIndex).toBe('5');
+	});
+
+	test('opacity prop fades the falling flakes on the fly', async () => {
+		const {snowFallComponent, createApp, h, nextTick, ref} = await loadVue();
+		const opacity = ref(1);
+		const root    = document.createElement('div');
+
+		createApp({
+			setup: () => () => h(snowFallComponent, {enabled: true, ...SLOW_SNOW, opacity: opacity.value}),
+		}).mount(root);
+		await nextTick();
+
+		const alphas = trackAlpha(getLastContext());
+
+		runFrame(FIRST_FRAME_MS);
+
+		opacity.value = 0.4;
+		await nextTick();
+
+		runFrame(FIRST_FRAME_MS + FRAME_MS);
+
+		// SLOW_SNOW: снежинки одного размера, поэтому их alpha равна слою; затем слой сбрасывает alpha перед покровом
+		expect(alphas.slice(0, 2)).toEqual([1, 1]);
+		expect(alphas.slice(3, 5)).toEqual([0.4, 0.4]);
 	});
 
 	test('pixelRatio and fps props reach the running layer: the canvas scales, the frames are limited', async () => {

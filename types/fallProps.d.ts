@@ -52,42 +52,48 @@ export namespace fallProps {
         let _default_8: undefined;
         export { _default_8 as default };
     }
-    namespace zIndex {
+    namespace opacity {
         let type_9: NumberConstructor;
         export { type_9 as type };
         let _default_9: undefined;
         export { _default_9 as default };
     }
-    namespace pixelRatio {
+    namespace zIndex {
         let type_10: NumberConstructor;
         export { type_10 as type };
         let _default_10: undefined;
         export { _default_10 as default };
     }
-    namespace fps {
+    namespace pixelRatio {
         let type_11: NumberConstructor;
         export { type_11 as type };
         let _default_11: undefined;
         export { _default_11 as default };
     }
-    namespace exclude {
-        let type_12: (StringConstructor | ArrayConstructor)[];
+    namespace fps {
+        let type_12: NumberConstructor;
         export { type_12 as type };
         let _default_12: undefined;
         export { _default_12 as default };
     }
-    namespace settle {
-        let type_13: (BooleanConstructor | ObjectConstructor)[];
+    namespace exclude {
+        let type_13: (StringConstructor | ArrayConstructor)[];
         export { type_13 as type };
-        let _default_13: boolean;
+        let _default_13: undefined;
         export { _default_13 as default };
+    }
+    namespace settle {
+        let type_14: (BooleanConstructor | ObjectConstructor)[];
+        export { type_14 as type };
+        let _default_14: boolean;
+        export { _default_14 as default };
     }
 }
 export namespace leavesFallProps {
     namespace shapes {
-        let type_14: ArrayConstructor;
-        export { type_14 as type };
-        let _default_14: undefined;
-        export { _default_14 as default };
+        let type_15: ArrayConstructor;
+        export { type_15 as type };
+        let _default_15: undefined;
+        export { _default_15 as default };
     }
 }

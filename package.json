@@ -1,6 +1,6 @@
 {
 	"name": "seasons-fall-vue",
-	"version": "1.3.0",
+	"version": "1.4.0",
 	"description": "Vue 3-адаптер для seasons-fall: слои SnowFall, LeavesFall и FluffFall, кнопки-снежинки, кнопки-клёны, кнопки-пушинки и хуки useSnowFall() / useLeavesFall() / useFluffFall() с общим состоянием на всё приложение",
 	"author": {
 		"name": "Александр Галюк",
@@ -59,7 +59,7 @@
 		"prepublishOnly": "npm run check && npm test"
 	},
 	"peerDependencies": {
-		"seasons-fall": "^1.3.0",
+		"seasons-fall": "^1.4.0",
 		"vue": "^3.3.0"
 	},
 	"devDependencies": {
@@ -67,7 +67,7 @@
 		"esbuild": "0.28.2",
 		"happy-dom": "20.14.5",
 		"postcss": "8.5.34",
-		"seasons-fall": "^1.3.0",
+		"seasons-fall": "^1.4.0",
 		"typescript": "5.9.3",
 		"vite": "8.4.1",
 		"vitest": "4.1.11",

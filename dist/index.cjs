@@ -1,4 +1,4 @@
-/*! seasons-fall-vue v1.3.0 - MIT License - Copyright (c) 2026 Александр Галюк - https://github.com/vnucka/seasons-fall-vue3 */
+/*! seasons-fall-vue v1.4.0 - MIT License - Copyright (c) 2026 Александр Галюк - https://github.com/vnucka/seasons-fall-vue3 */
 "use strict";
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -73,6 +73,12 @@ var fallProps = {
   wind: { type: [Number, Object], default: void 0 },
   /** Цвет частиц (любой CSS-цвет) либо палитра — тогда цвет каждой частицы выбирается из неё случайно. */
   color: { type: [String, Array], default: void 0 },
+  /**
+   * Прозрачность падающих частиц: 1 — непрозрачны, 0.5 — вполовину прозрачны. Множитель прозрачности каждой частицы,
+   * поэтому игра «мелкая частица дальше — прозрачнее» сохраняется. Покров (settle) не затрагивается — у него своя
+   * прозрачность в его настройках. По умолчанию 1.
+   */
+  opacity: { type: Number, default: void 0 },
   /** z-index слоя осадков. */
   zIndex: { type: Number, default: void 0 },
   /**
@@ -93,7 +99,8 @@ var fallProps = {
   /**
    * Оседают ли частицы внизу экрана: снег — «барханами», листья и пух — ковром. Покров растёт от долетевших частиц
    * и тает со временем, не вырастая выше ~48 px (для листьев и пуха ~24 px), поэтому не закрывает контент. По умолчанию false.
-   * Объект — с настройками (максимальная толщина, скорость таяния).
+   * Объект — с настройками: максимальная толщина (maxHeight), скорость таяния (meltRate), стиль покрова — свой цвет (color)
+   * и прозрачность (opacity), чтобы покров отличался от падающих частиц.
    */
   settle: { type: [Boolean, Object], default: false }
 };
