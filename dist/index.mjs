@@ -1,4 +1,4 @@
-/*! seasons-fall-vue v1.5.0 - MIT License - Copyright (c) 2026 Александр Галюк - https://github.com/vnucka/seasons-fall-vue3 */
+/*! seasons-fall-vue v1.6.0 - MIT License - Copyright (c) 2026 Александр Галюк - https://github.com/vnucka/seasons-fall-vue3 */
 
 // src/FluffFall.vue
 import { fluffFallKind as fluffFallKind2 } from "seasons-fall";
@@ -76,10 +76,18 @@ var leavesFallProps = {
    */
   shapes: { type: Array, default: void 0 }
 };
+var sakuraFallProps = {
+  ...fallProps,
+  /**
+   * Силуэты лепестков: 'petal-1' … 'petal-8' — восемь форм лепестка сакуры. Каждый лепесток выбирает
+   * силуэт из списка случайно, поэтому повторённый силуэт выпадает чаще. По умолчанию все восемь поровну.
+   */
+  shapes: { type: Array, default: void 0 }
+};
 
 // src/useFall.js
 import { computed, effectScope, getCurrentInstance, onMounted, onUnmounted, ref, watch } from "vue";
-import { createFall, createTimedFall, fluffFallKind, leavesFallKind, skipUndefinedParams, snowFallKind } from "seasons-fall";
+import { createFall, createTimedFall, fluffFallKind, leavesFallKind, sakuraFallKind, skipUndefinedParams, snowFallKind } from "seasons-fall";
 var DEFAULT_TIMED_DURATION_SECONDS = 10;
 var hasDocument = () => {
   return "undefined" !== typeof document && "undefined" !== typeof window;
@@ -268,6 +276,9 @@ var useLeavesFall = (params = {}) => {
 };
 var useFluffFall = (params = {}) => {
   return useFall(fluffFallKind, params);
+};
+var useSakuraFall = (params = {}) => {
+  return useFall(sakuraFallKind, params);
 };
 var useFallComponent = (kind, props) => {
   if (false === hasDocument()) {
@@ -1036,6 +1047,233 @@ var __script12 = {
   }
 };
 var SnowFallToggleButton_default = __script12;
+
+// src/SakuraFall.vue
+import { sakuraFallKind as sakuraFallKind2 } from "seasons-fall";
+var __default__4 = {
+  render: () => null
+};
+var __script13 = Object.assign(__default__4, {
+  __name: "SakuraFall",
+  props: sakuraFallProps,
+  setup(__props) {
+    const props = __props;
+    useFallComponent(sakuraFallKind2, props);
+    return { props };
+  }
+});
+var SakuraFall_default = __script13;
+
+// src/SakuraFallTimedButton.vue
+import { unref as _unref11, renderSlot as _renderSlot11, withCtx as _withCtx7, openBlock as _openBlock11, createBlock as _createBlock7 } from "vue";
+import { computed as computed5 } from "vue";
+
+// src/SakuraButton.vue
+import { unref as _unref10, createCommentVNode as _createCommentVNode4, renderSlot as _renderSlot10, normalizeClass as _normalizeClass4, openBlock as _openBlock10, createElementBlock as _createElementBlock4, createElementVNode as _createElementVNode4, Fragment as _Fragment4, toDisplayString as _toDisplayString4, normalizeStyle as _normalizeStyle4 } from "vue";
+import { getSakuraShapePath } from "seasons-fall";
+injectStyle("sf-sakura-button", "\n.sf-sakura-button__button {\n	display: inline-flex;\n	flex-direction: column;\n	gap: 2px;\n	align-items: center;\n	padding: 6px;\n	border: 0;\n	background: none;\n	color: inherit;\n	font: inherit;\n	cursor: pointer;\n}\n\n.sf-sakura-button__icon {\n	position: relative;\n	display: block;\n	line-height: 0;\n}\n\n/* Погасшая кнопка — контур лепестка цветом текста приложения */\n.sf-sakura-button__petal {\n	display: block;\n	width: 100%;\n	height: 100%;\n	fill: none;\n	stroke: currentColor;\n	stroke-width: 0.04;\n	stroke-linejoin: round;\n	transition: fill 0.2s ease-out, filter 0.2s ease-out;\n}\n\n/* Своя картинка: под курсором не меняется, горит подсветкой, как лепесток */\n.sf-sakura-button__image {\n	display: block;\n	width: 100%;\n	height: 100%;\n	object-fit: contain;\n	transition: filter 0.2s ease-out;\n}\n\n/* Погасшая кнопка под курсором — лепесток заливается цветом текста */\n.sf-sakura-button__button:not(.sf-sakura-button__isActive):hover .sf-sakura-button__petal {\n	fill: currentColor;\n}\n\n/* Горящая кнопка — залитый розовый лепесток с подсветкой */\n.sf-sakura-button__isActive .sf-sakura-button__petal {\n	fill: var(--seasons-fall-sakura-color, #ef829c);\n	stroke: none;\n	filter: drop-shadow(0 0 6px rgba(239, 130, 156, 0.6));\n}\n\n.sf-sakura-button__isActive .sf-sakura-button__image {\n	filter: drop-shadow(0 0 6px rgba(239, 130, 156, 0.6));\n}\n\n.sf-sakura-button__badge {\n	position: absolute;\n	top: -4px;\n	right: -8px;\n	min-width: 16px;\n	padding: 0 4px;\n	border-radius: 8px;\n	background: var(--seasons-fall-sakura-badge-background, #d95f7a);\n	color: #ffffff;\n	font-size: 10px;\n	font-weight: 700;\n	line-height: 1.6;\n	text-align: center;\n}\n\n.sf-sakura-button__label {\n	font-size: 12px;\n	line-height: 1.4;\n}\n\n.sf-sakura-button__button:focus-visible {\n	border-radius: 8px;\n	outline: 2px solid var(--seasons-fall-sakura-color, #ef829c);\n	outline-offset: 2px;\n}\n\n@media (prefers-reduced-motion: reduce) {\n	.sf-sakura-button__petal,\n	.sf-sakura-button__image {\n		transition: none;\n	}\n}\n");
+var _hoisted_14 = ["title", "aria-label", "aria-pressed"];
+var _hoisted_24 = ["src"];
+var _hoisted_33 = ["d"];
+var __script14 = {
+  __name: "SakuraButton",
+  props: {
+    /** Горит ли кнопка: режим сакуры идёт. */
+    isActive: { type: Boolean, default: false },
+    /** Ссылка на картинку-иконку: заменяет лепесток. Со слотом не используется. */
+    icon: { type: String, default: void 0 },
+    /** Цифра в углу лепестка — например, длительность в секундах; без неё угла нет. Со слотом не рисуется. */
+    badge: { type: [Number, String], default: void 0 },
+    /** Подпись под лепестком; без неё кнопка — только лепесток. Со слотом не рисуется. */
+    label: { type: String, default: void 0 },
+    /** Подсказка и доступное имя кнопки. */
+    title: { type: String, required: true },
+    /** Размер лепестка, px; по умолчанию 40. Со слотом не используется. */
+    size: { type: Number, default: 40 }
+  },
+  emits: ["click"],
+  setup(__props) {
+    const hasCustomIcon = useSlotContent("default");
+    const petalPath = getSakuraShapePath("petal-1");
+    return (_ctx, _cache) => {
+      return _openBlock10(), _createElementBlock4("button", {
+        class: _normalizeClass4(_unref10(hasCustomIcon)() ? void 0 : [_ctx.$style.button, { [_ctx.$style.isActive]: __props.isActive }]),
+        type: "button",
+        title: __props.title,
+        "aria-label": __props.title,
+        "aria-pressed": __props.isActive ? "true" : "false",
+        onClick: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("click"))
+      }, [
+        _createCommentVNode4(" Слот - кнопка без стилей библиотеки: вид задаёт проект, состояние читает по aria-pressed "),
+        _unref10(hasCustomIcon)() ? _renderSlot10(_ctx.$slots, "default", {}, void 0, void 0, 0) : (_openBlock10(), _createElementBlock4(
+          _Fragment4,
+          { key: 1 },
+          [
+            _createElementVNode4(
+              "span",
+              {
+                class: _normalizeClass4(_ctx.$style.icon),
+                style: _normalizeStyle4({ width: __props.size + "px", height: __props.size + "px" })
+              },
+              [
+                _createCommentVNode4(" Своя картинка по ссылке "),
+                void 0 !== __props.icon ? (_openBlock10(), _createElementBlock4("img", {
+                  key: 0,
+                  class: _normalizeClass4(_ctx.$style.image),
+                  src: __props.icon,
+                  alt: ""
+                }, null, 10, _hoisted_24)) : (_openBlock10(), _createElementBlock4(
+                  _Fragment4,
+                  { key: 1 },
+                  [
+                    _createCommentVNode4(" Контурный лепесток по умолчанию "),
+                    (_openBlock10(), _createElementBlock4(
+                      "svg",
+                      {
+                        class: _normalizeClass4(_ctx.$style.petal),
+                        viewBox: "-0.6 -0.6 1.2 1.2",
+                        "aria-hidden": "true",
+                        focusable: "false"
+                      },
+                      [
+                        _createElementVNode4("path", { d: _unref10(petalPath) }, null, 8, _hoisted_33)
+                      ],
+                      2
+                      /* CLASS */
+                    ))
+                  ],
+                  2112
+                  /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */
+                )),
+                void 0 !== __props.badge ? (_openBlock10(), _createElementBlock4(
+                  "span",
+                  {
+                    key: 2,
+                    class: _normalizeClass4(_ctx.$style.badge)
+                  },
+                  _toDisplayString4(__props.badge),
+                  3
+                  /* TEXT, CLASS */
+                )) : _createCommentVNode4("v-if", true)
+              ],
+              6
+              /* CLASS, STYLE */
+            ),
+            __props.label ? (_openBlock10(), _createElementBlock4(
+              "span",
+              {
+                key: 0,
+                class: _normalizeClass4(_ctx.$style.label)
+              },
+              _toDisplayString4(__props.label),
+              3
+              /* TEXT, CLASS */
+            )) : _createCommentVNode4("v-if", true)
+          ],
+          64
+          /* STABLE_FRAGMENT */
+        ))
+      ], 10, _hoisted_14);
+    };
+  }
+};
+var __style4 = { "button": "sf-sakura-button__button", "icon": "sf-sakura-button__icon", "petal": "sf-sakura-button__petal", "image": "sf-sakura-button__image", "isActive": "sf-sakura-button__isActive", "badge": "sf-sakura-button__badge", "label": "sf-sakura-button__label" };
+__script14.__cssModules = { $style: __style4 };
+var SakuraButton_default = __script14;
+
+// src/SakuraFallTimedButton.vue
+var __script15 = {
+  __name: "SakuraFallTimedButton",
+  props: {
+    /** Длительность сакуры, с. По умолчанию — длительность хука (10). */
+    durationSeconds: { type: Number, default: void 0 },
+    /** Ссылка на картинку-иконку: заменяет лепесток. Со слотом не используется. */
+    icon: { type: String, default: void 0 },
+    /** Подпись под лепестком; без неё кнопка — только лепесток с цифрой длительности в углу. Со слотом не рисуется. */
+    label: { type: String, default: void 0 },
+    /** Подсказка и доступное имя кнопки. По умолчанию — «Сакура на N секунд». */
+    title: { type: String, default: void 0 },
+    /** Размер лепестка, px. Со слотом не используется. */
+    size: { type: Number, default: void 0 }
+  },
+  setup(__props) {
+    const props = __props;
+    const { isTimedRunning, timedDurationSeconds, toggleTimed } = useSakuraFall();
+    const seconds = computed5(() => {
+      var _a;
+      return (_a = props.durationSeconds) != null ? _a : timedDurationSeconds.value;
+    });
+    const declineSeconds = (count) => {
+      const mod10 = count % 10;
+      const mod100 = count % 100;
+      if (11 <= mod100 && 14 >= mod100) {
+        return "секунд";
+      }
+      if (1 === mod10) {
+        return "секунду";
+      }
+      return 2 <= mod10 && 4 >= mod10 ? "секунды" : "секунд";
+    };
+    const buttonTitle = computed5(() => {
+      var _a;
+      return (_a = props.title) != null ? _a : `Сакура на ${seconds.value} ${declineSeconds(seconds.value)}`;
+    });
+    return (_ctx, _cache) => {
+      return _openBlock11(), _createBlock7(SakuraButton_default, {
+        "is-active": _unref11(isTimedRunning),
+        icon: __props.icon,
+        badge: seconds.value,
+        label: __props.label,
+        title: buttonTitle.value,
+        size: __props.size,
+        onClick: _cache[0] || (_cache[0] = ($event) => _unref11(toggleTimed)(seconds.value))
+      }, {
+        default: _withCtx7(() => [
+          _renderSlot11(_ctx.$slots, "default")
+        ]),
+        _: 3
+        /* FORWARDED */
+      }, 8, ["is-active", "icon", "badge", "label", "title", "size"]);
+    };
+  }
+};
+var SakuraFallTimedButton_default = __script15;
+
+// src/SakuraFallToggleButton.vue
+import { unref as _unref12, renderSlot as _renderSlot12, withCtx as _withCtx8, openBlock as _openBlock12, createBlock as _createBlock8 } from "vue";
+var __script16 = {
+  __name: "SakuraFallToggleButton",
+  props: {
+    /** Ссылка на картинку-иконку: заменяет лепесток. Со слотом не используется. */
+    icon: { type: String, default: void 0 },
+    /** Подпись под лепестком; без неё кнопка — только лепесток. Со слотом не рисуется. */
+    label: { type: String, default: void 0 },
+    /** Подсказка и доступное имя кнопки. */
+    title: { type: String, default: "Сакура" },
+    /** Размер лепестка, px. Со слотом не используется. */
+    size: { type: Number, default: void 0 }
+  },
+  setup(__props) {
+    const { isEnabled, toggle } = useSakuraFall();
+    return (_ctx, _cache) => {
+      return _openBlock12(), _createBlock8(SakuraButton_default, {
+        "is-active": _unref12(isEnabled),
+        icon: __props.icon,
+        label: __props.label,
+        title: __props.title,
+        size: __props.size,
+        onClick: _unref12(toggle)
+      }, {
+        default: _withCtx8(() => [
+          _renderSlot12(_ctx.$slots, "default")
+        ]),
+        _: 3
+        /* FORWARDED */
+      }, 8, ["is-active", "icon", "label", "title", "size", "onClick"]);
+    };
+  }
+};
+var SakuraFallToggleButton_default = __script16;
 export {
   FluffFall_default as FluffFall,
   FluffFallTimedButton_default as FluffFallTimedButton,
@@ -1043,11 +1281,15 @@ export {
   LeavesFall_default as LeavesFall,
   LeavesFallTimedButton_default as LeavesFallTimedButton,
   LeavesFallToggleButton_default as LeavesFallToggleButton,
+  SakuraFall_default as SakuraFall,
+  SakuraFallTimedButton_default as SakuraFallTimedButton,
+  SakuraFallToggleButton_default as SakuraFallToggleButton,
   SnowFall_default as SnowFall,
   SnowFallTimedButton_default as SnowFallTimedButton,
   SnowFallToggleButton_default as SnowFallToggleButton,
   useFall,
   useFluffFall,
   useLeavesFall,
+  useSakuraFall,
   useSnowFall
 };

@@ -78,3 +78,15 @@ export const leavesFallProps = {
 	 */
 	shapes: {type: Array, default: undefined},
 };
+
+/**
+ * Пропсы слоя сакуры (<SakuraFall>): общие пропсы слоя плюс силуэты лепестков.
+ */
+export const sakuraFallProps = {
+	...fallProps,
+	/**
+	 * Силуэты лепестков: 'petal-1' … 'petal-8' — восемь форм лепестка сакуры. Каждый лепесток выбирает
+	 * силуэт из списка случайно, поэтому повторённый силуэт выпадает чаще. По умолчанию все восемь поровну.
+	 */
+	shapes: {type: Array, default: undefined},
+};

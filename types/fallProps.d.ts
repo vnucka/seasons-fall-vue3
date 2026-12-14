@@ -97,3 +97,12 @@ export namespace leavesFallProps {
         export { _default_15 as default };
     }
 }
+export namespace sakuraFallProps {
+    export namespace shapes_1 {
+        let type_16: ArrayConstructor;
+        export { type_16 as type };
+        let _default_16: undefined;
+        export { _default_16 as default };
+    }
+    export { shapes_1 as shapes };
+}

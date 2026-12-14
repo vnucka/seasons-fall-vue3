@@ -1,11 +1,12 @@
 import {computed, effectScope, getCurrentInstance, onMounted, onUnmounted, ref, watch} from 'vue';
-import {createFall, createTimedFall, fluffFallKind, leavesFallKind, skipUndefinedParams, snowFallKind} from 'seasons-fall';
+import {createFall, createTimedFall, fluffFallKind, leavesFallKind, sakuraFallKind, skipUndefinedParams, snowFallKind} from 'seasons-fall';
 
 /** @typedef {import('seasons-fall').Fall} Fall */
 /** @template T @typedef {import('seasons-fall').FallKind<T>} FallKind */
 /** @typedef {import('seasons-fall').FallParams} FallParams */
 /** @typedef {import('seasons-fall').Particle} Particle */
 /** @typedef {import('seasons-fall').LeafParams} LeafParams */
+/** @typedef {import('seasons-fall').SakuraParams} SakuraParams */
 
 /** Длительность осадков, ограниченных по времени, по умолчанию, с. */
 const DEFAULT_TIMED_DURATION_SECONDS = 10;
@@ -32,7 +33,13 @@ const hasDocument = () => {
  */
 
 /**
- * Интерфейс пропсов слоя (<SnowFall>, <LeavesFall>, <FluffFall>): параметры осадков и признак включения при монтировании.
+ * Интерфейс параметров хука сакуры: параметры сакуры (с силуэтами лепестков) и признак автозапуска.
+ *
+ * @typedef {SakuraParams & {autoStart?: boolean}} UseSakuraFallParams
+ */
+
+/**
+ * Интерфейс пропсов слоя (<SnowFall>, <LeavesFall>, <FluffFall>, <SakuraFall>): параметры осадков и признак включения при монтировании.
  *
  * @typedef {FallParams & {enabled?: boolean}} FallComponentProps
  */
@@ -42,6 +49,13 @@ const hasDocument = () => {
  * при монтировании.
  *
  * @typedef {LeafParams & {enabled?: boolean}} LeavesFallComponentProps
+ */
+
+/**
+ * Интерфейс пропсов слоя сакуры (<SakuraFall>): параметры сакуры (с силуэтами лепестков) и признак включения
+ * при монтировании.
+ *
+ * @typedef {SakuraParams & {enabled?: boolean}} SakuraFallComponentProps
  */
 
 /**
@@ -74,6 +88,12 @@ const hasDocument = () => {
  * Интерфейс хука листопада: общий контроллер листьев, чей update() принимает и параметры листьев — например, силуэты.
  *
  * @typedef {Omit<FallHook, 'update'> & {update: (params: LeafParams) => void}} LeavesFallHook
+ */
+
+/**
+ * Интерфейс хука сакуры: общий контроллер лепестков, чей update() принимает и параметры сакуры — например, силуэты.
+ *
+ * @typedef {Omit<FallHook, 'update'> & {update: (params: SakuraParams) => void}} SakuraFallHook
  */
 
 /**
@@ -374,7 +394,7 @@ import.meta.hot?.dispose(() => {
 
 /**
  * Хук осадков заданного вида: единый слой и единое состояние вида на всё приложение.
- * Обычно берут готовый хук вида — useSnowFall(), useLeavesFall() или useFluffFall().
+ * Обычно берут готовый хук вида — useSnowFall(), useLeavesFall(), useFluffFall() или useSakuraFall().
  * По умолчанию осадки выключены — их включают вызовом enable() (либо startTimed() — на ограниченное время),
  * или передают autoStart: true. Состояние общее для всех компонентов, где вызван хук: кнопки в шапке
  * и слой в любом месте приложения видят одни и те же isEnabled, isTimedRunning и т. д.
@@ -486,7 +506,26 @@ export const useFluffFall = (params = {}) => {
 };
 
 /**
- * Логика компонента-слоя (<SnowFall>, <LeavesFall>, <FluffFall>): связывает его пропсы с общим состоянием вида.
+ * Хук сакуры: единый слой лепестков сакуры и состояние на всё приложение — отдельные от снега, листьев и пуха.
+ *
+ * @example
+ * const {isEnabled, toggle} = useSakuraFall({wind: 40});
+ * // <button :class="{'is-active': isEnabled}" @click="toggle">Сакура</button>
+ *
+ * @example
+ * // Один силуэт лепестка
+ * useSakuraFall({shapes: ['petal-1']});
+ *
+ * @param {UseSakuraFallParams} [params]
+ *
+ * @returns {SakuraFallHook}
+ */
+export const useSakuraFall = (params = {}) => {
+	return useFall(sakuraFallKind, params);
+};
+
+/**
+ * Логика компонента-слоя (<SnowFall>, <LeavesFall>, <FluffFall>, <SakuraFall>): связывает его пропсы с общим состоянием вида.
  * Проп enabled — дефолтное состояние: включает постоянный режим при монтировании, дальше решает только хук.
  * Параметры из пропсов применяются к слою на лету. При размонтировании слоя осадки снимаются, а оба режима сбрасываются.
  * На сервере (SSR) ничего не делает: слоя там нет, и пропсы связывать не с чем.

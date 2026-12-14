@@ -1,7 +1,7 @@
 {
 	"name": "seasons-fall-vue",
-	"version": "1.5.0",
-	"description": "Vue 3-адаптер для seasons-fall: слои SnowFall, LeavesFall и FluffFall, кнопки-снежинки, кнопки-клёны, кнопки-пушинки и хуки useSnowFall() / useLeavesFall() / useFluffFall() с общим состоянием на всё приложение",
+	"version": "1.6.0",
+	"description": "Vue 3-адаптер для seasons-fall: слои SnowFall, LeavesFall, FluffFall и SakuraFall, кнопки-снежинки, кнопки-клёны, кнопки-пушинки, кнопки-лепестки и хуки useSnowFall() / useLeavesFall() / useFluffFall() / useSakuraFall() с общим состоянием на всё приложение",
 	"author": {
 		"name": "Александр Галюк",
 		"url": "https://github.com/vnucka"

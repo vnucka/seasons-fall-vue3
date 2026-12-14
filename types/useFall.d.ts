@@ -2,12 +2,14 @@ export function useFall<T extends Particle>(kind: FallKind<T>, params?: UseFallP
 export function useSnowFall(params?: UseFallParams): FallHook;
 export function useLeavesFall(params?: UseLeavesFallParams): LeavesFallHook;
 export function useFluffFall(params?: UseFallParams): FallHook;
+export function useSakuraFall(params?: UseSakuraFallParams): SakuraFallHook;
 export function useFallComponent<T extends Particle>(kind: FallKind<T>, props: Readonly<FallComponentProps>): void;
 export type Fall = import("seasons-fall").Fall;
 export type FallKind<T> = import("seasons-fall").FallKind<T>;
 export type FallParams = import("seasons-fall").FallParams;
 export type Particle = import("seasons-fall").Particle;
 export type LeafParams = import("seasons-fall").LeafParams;
+export type SakuraParams = import("seasons-fall").SakuraParams;
 /**
  * Интерфейс параметров хука: параметры осадков и признак автозапуска.
  */
@@ -21,7 +23,13 @@ export type UseLeavesFallParams = LeafParams & {
     autoStart?: boolean;
 };
 /**
- * Интерфейс пропсов слоя (<SnowFall>, <LeavesFall>, <FluffFall>): параметры осадков и признак включения при монтировании.
+ * Интерфейс параметров хука сакуры: параметры сакуры (с силуэтами лепестков) и признак автозапуска.
+ */
+export type UseSakuraFallParams = SakuraParams & {
+    autoStart?: boolean;
+};
+/**
+ * Интерфейс пропсов слоя (<SnowFall>, <LeavesFall>, <FluffFall>, <SakuraFall>): параметры осадков и признак включения при монтировании.
  */
 export type FallComponentProps = FallParams & {
     enabled?: boolean;
@@ -31,6 +39,13 @@ export type FallComponentProps = FallParams & {
  * при монтировании.
  */
 export type LeavesFallComponentProps = LeafParams & {
+    enabled?: boolean;
+};
+/**
+ * Интерфейс пропсов слоя сакуры (<SakuraFall>): параметры сакуры (с силуэтами лепестков) и признак включения
+ * при монтировании.
+ */
+export type SakuraFallComponentProps = SakuraParams & {
     enabled?: boolean;
 };
 /**
@@ -108,4 +123,10 @@ export type FallHook = {
  */
 export type LeavesFallHook = Omit<FallHook, "update"> & {
     update: (params: LeafParams) => void;
+};
+/**
+ * Интерфейс хука сакуры: общий контроллер лепестков, чей update() принимает и параметры сакуры — например, силуэты.
+ */
+export type SakuraFallHook = Omit<FallHook, "update"> & {
+    update: (params: SakuraParams) => void;
 };

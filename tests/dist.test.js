@@ -25,11 +25,12 @@ const render = async (Component, props = {}, className = undefined, slotContent 
 
 describe('dist/: the compiled package in Node (SSR)', () => {
 	test('The CommonJS entry loads without a document and renders the buttons with baked class names', async () => {
-		const {SnowFallToggleButton, LeavesFallTimedButton, FluffFallToggleButton, SnowFall} = require('../dist/index.cjs');
+		const {SnowFallToggleButton, LeavesFallTimedButton, FluffFallToggleButton, SakuraFallToggleButton, SnowFall} = require('../dist/index.cjs');
 
 		const toggle = await render(SnowFallToggleButton);
 		const timed  = await render(LeavesFallTimedButton);
 		const fluff  = await render(FluffFallToggleButton);
+		const sakura = await render(SakuraFallToggleButton);
 		const layer  = await render(SnowFall);
 
 		expect(toggle).toContain('<button');
@@ -39,6 +40,8 @@ describe('dist/: the compiled package in Node (SSR)', () => {
 		expect(timed).toContain('sf-leaf-button__button');
 		expect(timed).toContain('sf-leaf-button__badge');
 		expect(fluff).toContain('sf-fluff-button__button');
+		expect(sakura).toContain('sf-sakura-button__button');
+		expect(sakura).toContain('<svg');
 		expect(layer).toBe('<!---->');
 		expect('undefined' === typeof globalThis.document).toBe(true);
 	});
@@ -99,7 +102,7 @@ describe('dist/: the compiled package in Node (SSR)', () => {
 
 		const file = readFileSync(new URL('../dist/index.css', import.meta.url), 'utf8');
 
-		expect(ids.sort()).toEqual(['sf-fluff-button', 'sf-leaf-button', 'sf-snow-button']);
+		expect(ids.sort()).toEqual(['sf-fluff-button', 'sf-leaf-button', 'sf-sakura-button', 'sf-snow-button']);
 		expect(injected.length).toBe(ids.length);
 
 		for (const css of injected) {
@@ -110,6 +113,7 @@ describe('dist/: the compiled package in Node (SSR)', () => {
 		expect(file).toContain('.sf-snow-button__button');
 		expect(file).toContain('.sf-leaf-button__leaf');
 		expect(file).toContain('.sf-fluff-button__fluff');
+		expect(file).toContain('.sf-sakura-button__petal');
 		// Кнопки непрозрачны в любом состоянии: ни opacity у картинок, ни fill-opacity у контуров
 		expect(file).not.toContain('opacity');
 		expect('undefined' === typeof globalThis.document).toBe(true);

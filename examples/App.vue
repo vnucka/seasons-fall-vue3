@@ -1,6 +1,6 @@
 <script setup>
 /** Страница-пример кнопок: те же компоненты, что экспортирует seasons-fall-vue. */
-import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, LeavesFallTimedButton, LeavesFallToggleButton, SnowFall, SnowFallTimedButton, SnowFallToggleButton} from '../src/index.js';
+import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, LeavesFallTimedButton, LeavesFallToggleButton, SakuraFall, SakuraFallTimedButton, SakuraFallToggleButton, SnowFall, SnowFallTimedButton, SnowFallToggleButton} from '../src/index.js';
 </script>
 
 <template>
@@ -12,6 +12,8 @@ import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, Leav
 		<LeavesFallTimedButton label="На 10 секунд" />
 		<FluffFallToggleButton label="Пух" />
 		<FluffFallTimedButton label="На 10 секунд" />
+		<SakuraFallToggleButton label="Сакура" />
+		<SakuraFallTimedButton label="На 10 секунд" />
 	</header>
 
 	<header class="toolbar toolbar--dark">
@@ -71,13 +73,27 @@ import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, Leav
 			icon="/fluff-picture.svg"
 			label="Своя картинка"
 		/>
+		<SakuraFallToggleButton />
+		<SakuraFallTimedButton
+			:duration-seconds="30"
+			title="Сакура на полминуты"
+		/>
+		<SakuraFallToggleButton
+			:size="56"
+			label="Крупный лепесток"
+		/>
+		<SakuraFallToggleButton
+			icon="/petal-picture.svg"
+			label="Своя картинка"
+		/>
 	</header>
 
 	<main class="content">
-		<h1>Кнопки-снежинки, кнопки-клёны и кнопки-пушинки</h1>
+		<h1>Кнопки-снежинки, кнопки-клёны, кнопки-пушинки и кнопки-лепестки</h1>
 		<p>
 			Лист на кнопке — тот же контур, которым рисуются падающие клёны; пушинка — та же кисточка, что летит
-			в слое пуха, а снежинка — контурная, о шести лучах. Погасшая кнопка — непрозрачная, цветом текста
+			в слое пуха, лепесток — тот же контур, что кружится в слое сакуры, а снежинка — контурная, о шести лучах.
+			Погасшая кнопка — непрозрачная, цветом текста
 			приложения (на светлой и тёмной шапке она подстраивается сама): снежинка — контур, клён — контур,
 			пушинка — волоски с контурным ядром. Под курсором контур заливается тем же цветом, горящая кнопка —
 			залитая цветом вида, с мягкой подсветкой.
@@ -92,11 +108,12 @@ import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, Leav
 		<p>
 			Кнопка «на время» гаснет, как только отсчёт истёк, а уже запущенные частицы долетают.
 			Постоянная кнопка прерывает отсчёт, кнопка «на время» выключает постоянный режим.
-			Снег, листья и пух независимы — могут идти одновременно.
+			Снег, листья, пух и сакура независимы — могут идти одновременно.
 		</p>
 	</main>
 
 	<SnowFall :settle="true" />
 	<LeavesFall :settle="true" />
 	<FluffFall :settle="true" />
+	<SakuraFall :settle="true" />
 </template>

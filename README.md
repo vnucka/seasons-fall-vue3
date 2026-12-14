@@ -1,10 +1,10 @@
 # seasons-fall-vue
 
-Vue 3-адаптер для [seasons-fall](https://github.com/vnucka/seasons-fall): снегопад, листопад и пух - компонентами, кнопками и хуками с общим состоянием на всё приложение.
+Vue 3-адаптер для [seasons-fall](https://github.com/vnucka/seasons-fall): снегопад, листопад, пух и сакура - компонентами, кнопками и хуками с общим состоянием на всё приложение.
 
-- **Слои** - `<SnowFall>`, `<LeavesFall>`, `<FluffFall>`: включают осадки прямо в разметке.
-- **Кнопки** - `<SnowFallToggleButton>`, `<SnowFallTimedButton>`, `<LeavesFallToggleButton>`, `<LeavesFallTimedButton>`, `<FluffFallToggleButton>`, `<FluffFallTimedButton>`: готовые кнопки-снежинки, кнопки-клёны и кнопки-пушинки.
-- **Хуки** - `useSnowFall()`, `useLeavesFall()`, `useFluffFall()`: состояние и управление из кода, для своей кнопки.
+- **Слои** - `<SnowFall>`, `<LeavesFall>`, `<FluffFall>`, `<SakuraFall>`: включают осадки прямо в разметке.
+- **Кнопки** - `<SnowFallToggleButton>`, `<SnowFallTimedButton>`, `<LeavesFallToggleButton>`, `<LeavesFallTimedButton>`, `<FluffFallToggleButton>`, `<FluffFallTimedButton>`, `<SakuraFallToggleButton>`, `<SakuraFallTimedButton>`: готовые кнопки-снежинки, кнопки-клёны, кнопки-пушинки и кнопки-лепестки.
+- **Хуки** - `useSnowFall()`, `useLeavesFall()`, `useFluffFall()`, `useSakuraFall()`: состояние и управление из кода, для своей кнопки.
 
 Ядро - зависимость адаптера: частицы, слои, таймер и ветер живут в `seasons-fall`.
 Параметры осадков (`count`, `wind`, `settle`, `speedMultiplier`, `pixelRatio`, `fps`, `exclude`…) - те же, [описаны в его README](https://github.com/vnucka/seasons-fall#параметры-осадков). Явный `count` ядро обрезает до 2000 (`MAX_COUNT` в seasons-fall 1.2.0+) - от случайной перегрузки страницы.
@@ -15,7 +15,7 @@ Vue 3-адаптер для [seasons-fall](https://github.com/vnucka/seasons-fal
 - Два взаимоисключающих режима: постоянный и «на N секунд».
 - Любое выключение мягкое - хвост долетает.
 - Иконку любой кнопки можно заменить своей картинкой (проп `icon`) или любой разметкой (слот - тогда кнопка выходит совсем без стилей библиотеки: ни её класса, ни атрибута `style`; вид задаёт проект).
-- Снег, листья и пух независимы - у каждого своё состояние.
+- Снег, листья, пух и сакура независимы - у каждого своё состояние.
 - Собран и безопасен для SSR: в пакете нет `.vue`-файлов, Nuxt 3 и Node грузят его без настройки; на сервере слой не создаётся, стили кнопок для SSR - в `dist/index.css`.
 
 ## Установка
@@ -51,19 +51,20 @@ css: ['seasons-fall-vue/dist/index.css'],
 
 ## Использование
 
-### Слои `<SnowFall>`, `<LeavesFall>` и `<FluffFall>`
+### Слои `<SnowFall>`, `<LeavesFall>`, `<FluffFall>` и `<SakuraFall>`
 
 Достаточно одного слоя каждого вида на приложение.
 
 ```vue
 <script setup>
-import {SnowFall, LeavesFall, FluffFall} from 'seasons-fall-vue';
+import {FluffFall, LeavesFall, SakuraFall, SnowFall} from 'seasons-fall-vue';
 </script>
 
 <template>
 	<SnowFall :enabled="true" :count="150" :settle="true" />
 	<LeavesFall :shapes="['maple', 'birch']" :settle="true" />
 	<FluffFall :wind="{min: -80, max: 80}" />
+	<SakuraFall :shapes="['petal-1', 'petal-2']" :settle="true" />
 </template>
 ```
 
@@ -74,15 +75,15 @@ import {SnowFall, LeavesFall, FluffFall} from 'seasons-fall-vue';
 - `enabled` - только начальное состояние: `true` включает постоянный режим при монтировании, дальше решает хук.
 - При размонтировании слоя осадки снимаются, а оба режима сбрасываются.
 
-### Кнопки `<SnowFallToggleButton>`, `<SnowFallTimedButton>`, `<LeavesFallToggleButton>`, `<LeavesFallTimedButton>`, `<FluffFallToggleButton>` и `<FluffFallTimedButton>`
+### Кнопки `<SnowFallToggleButton>`, `<SnowFallTimedButton>`, `<LeavesFallToggleButton>`, `<LeavesFallTimedButton>`, `<FluffFallToggleButton>`, `<FluffFallTimedButton>`, `<SakuraFallToggleButton>` и `<SakuraFallTimedButton>`
 
-Готовые кнопки включения осадков: снежинка - для снегопада, клён - для листопада, пушинка - для пуха; клён и пушинка - теми же контурами, что рисуются сами частицы.
-Погасшая кнопка - непрозрачная, цветом текста приложения (`currentColor`, подстраивается под светлую и тёмную шапку сам): снежинка и клён - контур, пушинка - волоски с контурным ядром.
+Готовые кнопки включения осадков: снежинка - для снегопада, клён - для листопада, пушинка - для пуха, лепесток - для сакуры; клён, пушинка и лепесток - теми же контурами, что рисуются сами частицы.
+Погасшая кнопка - непрозрачная, цветом текста приложения (`currentColor`, подстраивается под светлую и тёмную шапку сам): снежинка, клён и лепесток - контур, пушинка - волоски с контурным ядром.
 Под курсором контур заливается тем же цветом (у снежинки - утолщается), горящая - залитая цветом вида, с мягкой подсветкой. Никакой прозрачности ни в одном состоянии.
 
 ```vue
 <script setup>
-import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, LeavesFallTimedButton, LeavesFallToggleButton, SnowFall, SnowFallTimedButton, SnowFallToggleButton} from 'seasons-fall-vue';
+import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, LeavesFallTimedButton, LeavesFallToggleButton, SakuraFall, SakuraFallTimedButton, SakuraFallToggleButton, SnowFall, SnowFallTimedButton, SnowFallToggleButton} from 'seasons-fall-vue';
 </script>
 
 <template>
@@ -101,16 +102,20 @@ import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, Leav
 		<FluffFallToggleButton label="Пух" />
 		<FluffFallTimedButton :duration-seconds="30" label="На 30 секунд" />
 		<FluffFallToggleButton icon="/fluff.svg" label="Своя картинка" />
+		<SakuraFallToggleButton label="Сакура" />
+		<SakuraFallTimedButton label="На 10 секунд" />
+		<SakuraFallToggleButton icon="/petal.svg" label="Своя картинка" />
 	</header>
 
 	<SnowFall :settle="true" />
 	<LeavesFall :settle="true" />
 	<FluffFall :settle="true" />
+	<SakuraFall :settle="true" />
 </template>
 ```
 
-- `<SnowFallToggleButton>`, `<LeavesFallToggleButton>`, `<FluffFallToggleButton>` - постоянный режим: включает и выключает, горит, пока режим включён.
-- `<SnowFallTimedButton>`, `<LeavesFallTimedButton>`, `<FluffFallTimedButton>` - режим «на N секунд»: горит, пока идёт отсчёт, затем гаснет, а запущенные частицы долетают. В углу - цифра длительности.
+- `<SnowFallToggleButton>`, `<LeavesFallToggleButton>`, `<FluffFallToggleButton>`, `<SakuraFallToggleButton>` - постоянный режим: включает и выключает, горит, пока режим включён.
+- `<SnowFallTimedButton>`, `<LeavesFallTimedButton>`, `<FluffFallTimedButton>`, `<SakuraFallTimedButton>` - режим «на N секунд»: горит, пока идёт отсчёт, затем гаснет, а запущенные частицы долетают. В углу - цифра длительности.
 - Иконку любой кнопки можно заменить своей: проп `icon` - картинка по ссылке (под курсором не меняется, горит подсветкой, как исходная), слот - любая разметка, он приоритетнее.
 - Со слотом кнопка - `<button>` без единого класса библиотеки и без атрибута `style`: вид задаёт проект своим классом через `class`, а состояние - селектором `[aria-pressed="true"]`. Проп `icon`, `label`, `size` и цифра длительности со слотом не действуют - остаётся только разметка слота.
 - Режимы взаимоисключающие: постоянная кнопка прерывает отсчёт, кнопка «на время» выключает постоянный режим.
@@ -119,10 +124,10 @@ import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, Leav
 
 | Проп | Тип | По умолчанию | Что это |
 | --- | --- | --- | --- |
-| `icon` | `string` | - | Ссылка на картинку, заменяет снежинку, лист или пушинку. Со слотом не используется |
-| `label` | `string` | - | Подпись под снежинкой, листом или пушинкой. Без неё кнопка - только картинка. Со слотом не рисуется |
-| `title` | `string` | «Снег», «Листья» или «Пух», у кнопок «на время» - «…на N секунд» | Подсказка и доступное имя кнопки (`title`, `aria-label`) |
-| `size` | `number` | `40` | Размер снежинки, листа или пушинки, px. Со слотом не используется |
+| `icon` | `string` | - | Ссылка на картинку, заменяет снежинку, лист, пушинку или лепесток. Со слотом не используется |
+| `label` | `string` | - | Подпись под снежинкой, листом, пушинкой или лепестком. Без неё кнопка - только картинка. Со слотом не рисуется |
+| `title` | `string` | «Снег», «Листья», «Пух» или «Сакура», у кнопок «на время» - «…на N секунд» | Подсказка и доступное имя кнопки (`title`, `aria-label`) |
+| `size` | `number` | `40` | Размер снежинки, листа, пушинки или лепестка, px. Со слотом не используется |
 | `durationSeconds` | `number` | `10` | Только у кнопок «на время»: длительность осадков, с |
 
 Вид кнопки настраивается кастомными свойствами:
@@ -136,6 +141,8 @@ import {FluffFall, FluffFallTimedButton, FluffFallToggleButton, LeavesFall, Leav
 | `--seasons-fall-fluff-color` | горящая пушинка и рамка фокуса | `#ffffff` |
 | `--seasons-fall-fluff-seed-color` | семечко пушинки, в любом состоянии кнопки | `#6e553c` |
 | `--seasons-fall-fluff-badge-background` | фон цифры у кнопок-пушинок | `#c9552b` |
+| `--seasons-fall-sakura-color` | горящий лепесток и рамка фокуса | `#ef829c` |
+| `--seasons-fall-sakura-badge-background` | фон цифры у кнопок-лепестков | `#d95f7a` |
 
 #### Своя кнопка через слот
 
@@ -160,7 +167,7 @@ import {SnowFallToggleButton} from 'seasons-fall-vue'
 
 Посмотреть кнопки вживую - [examples/index.html](examples/index.html) (после `npm run build`).
 
-### Хуки `useSnowFall()`, `useLeavesFall()` и `useFluffFall()`
+### Хуки `useSnowFall()`, `useLeavesFall()`, `useFluffFall()` и `useSakuraFall()`
 
 Управление из кода - для своей кнопки. Хук принимает параметры осадков (плюс `autoStart: true` - включить постоянный режим сразу) и возвращает:
 
@@ -209,7 +216,7 @@ const {isEnabled, toggle} = useFall(leavesFallKind, {settle: true});
 
 ## Правила поведения
 
-- Состояние общее на всё приложение: кнопки, слой и хук одного вида видят одно и то же. У снега, листьев и пуха состояние раздельное.
+- Состояние общее на всё приложение: кнопки, слой и хук одного вида видят одно и то же. У снега, листьев, пуха и сакуры состояние раздельное.
 - Режимы взаимоисключающие: включение одного выключает другой.
 - Любое выключение мягкое: `disable()`, `stopTimed()`, истечение отсчёта - хвост долетает.
 - Жёсткое `stop()` - при размонтировании слоя: снимает слой и сбрасывает оба режима.
@@ -247,6 +254,10 @@ src/
 	FluffButton.vue                 кнопка-пушинка: кисточка, ядро, семечко, цифра и подпись (служебная)
 	FluffFallToggleButton.vue       кнопка-пушинка постоянного пуха
 	FluffFallTimedButton.vue        кнопка-пушинка пуха «на время»
+	SakuraFall.vue                  компонент-слой сакуры
+	SakuraButton.vue                кнопка-лепесток: лепесток, цифра и подпись (служебная, состояние ей дают кнопки ниже)
+	SakuraFallToggleButton.vue      кнопка-лепесток постоянного цветения сакуры
+	SakuraFallTimedButton.vue       кнопка-лепесток сакуры «на время»
 	index.js                        публичный API адаптера
 scripts/build.mjs                 сборка dist/: SFC компилирует компилятор Vue, классы CSS-модулей получают имена sf-<файл>__<класс>
 dist/                             собранный пакет: index.mjs (ESM), index.cjs (CommonJS) и index.css (стили кнопок для SSR)

@@ -1,4 +1,4 @@
-/*! seasons-fall-vue v1.5.0 - MIT License - Copyright (c) 2026 Александр Галюк - https://github.com/vnucka/seasons-fall-vue3 */
+/*! seasons-fall-vue v1.6.0 - MIT License - Copyright (c) 2026 Александр Галюк - https://github.com/vnucka/seasons-fall-vue3 */
 /* src/FluffButton.vue */
 
 .sf-fluff-button__button {
@@ -198,6 +198,97 @@
 @media (prefers-reduced-motion: reduce) {
 	.sf-leaf-button__leaf,
 	.sf-leaf-button__image {
+		transition: none;
+	}
+}
+
+/* src/SakuraButton.vue */
+
+.sf-sakura-button__button {
+	display: inline-flex;
+	flex-direction: column;
+	gap: 2px;
+	align-items: center;
+	padding: 6px;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.sf-sakura-button__icon {
+	position: relative;
+	display: block;
+	line-height: 0;
+}
+
+/* Погасшая кнопка — контур лепестка цветом текста приложения */
+.sf-sakura-button__petal {
+	display: block;
+	width: 100%;
+	height: 100%;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 0.04;
+	stroke-linejoin: round;
+	transition: fill 0.2s ease-out, filter 0.2s ease-out;
+}
+
+/* Своя картинка: под курсором не меняется, горит подсветкой, как лепесток */
+.sf-sakura-button__image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	transition: filter 0.2s ease-out;
+}
+
+/* Погасшая кнопка под курсором — лепесток заливается цветом текста */
+.sf-sakura-button__button:not(.sf-sakura-button__isActive):hover .sf-sakura-button__petal {
+	fill: currentColor;
+}
+
+/* Горящая кнопка — залитый розовый лепесток с подсветкой */
+.sf-sakura-button__isActive .sf-sakura-button__petal {
+	fill: var(--seasons-fall-sakura-color, #ef829c);
+	stroke: none;
+	filter: drop-shadow(0 0 6px rgba(239, 130, 156, 0.6));
+}
+
+.sf-sakura-button__isActive .sf-sakura-button__image {
+	filter: drop-shadow(0 0 6px rgba(239, 130, 156, 0.6));
+}
+
+.sf-sakura-button__badge {
+	position: absolute;
+	top: -4px;
+	right: -8px;
+	min-width: 16px;
+	padding: 0 4px;
+	border-radius: 8px;
+	background: var(--seasons-fall-sakura-badge-background, #d95f7a);
+	color: #ffffff;
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 1.6;
+	text-align: center;
+}
+
+.sf-sakura-button__label {
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.sf-sakura-button__button:focus-visible {
+	border-radius: 8px;
+	outline: 2px solid var(--seasons-fall-sakura-color, #ef829c);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sf-sakura-button__petal,
+	.sf-sakura-button__image {
 		transition: none;
 	}
 }

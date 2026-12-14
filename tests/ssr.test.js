@@ -8,23 +8,27 @@ describe('In an environment without a document (server, SSR)', () => {
 		expect(typeof api.SnowFall).toBe('object');
 		expect(typeof api.LeavesFall).toBe('object');
 		expect(typeof api.FluffFall).toBe('object');
+		expect(typeof api.SakuraFall).toBe('object');
 		expect(typeof api.LeavesFallToggleButton).toBe('object');
 		expect(typeof api.LeavesFallTimedButton).toBe('object');
-		expect(typeof api.LeavesFallToggleButton).toBe('object');
+		expect(typeof api.SakuraFallToggleButton).toBe('object');
+		expect(typeof api.SakuraFallTimedButton).toBe('object');
 		expect(typeof api.FluffFallToggleButton).toBe('object');
 		expect(typeof api.FluffFallTimedButton).toBe('object');
 		expect(typeof api.useFall).toBe('function');
 		expect(typeof api.useSnowFall).toBe('function');
 		expect(typeof api.useLeavesFall).toBe('function');
 		expect(typeof api.useFluffFall).toBe('function');
+		expect(typeof api.useSakuraFall).toBe('function');
 	});
 
-	test('useSnowFall, useLeavesFall and useFluffFall can be imported and used outside a component', async () => {
-		const {useFluffFall, useLeavesFall, useSnowFall} = await import('../src/index.js');
+	test('useSnowFall, useLeavesFall, useFluffFall and useSakuraFall can be imported and used outside a component', async () => {
+		const {useFluffFall, useLeavesFall, useSakuraFall, useSnowFall} = await import('../src/index.js');
 
 		const snow   = useSnowFall({autoStart: true, count: 10});
 		const leaves = useLeavesFall({autoStart: true, count: 10});
 		const fluff  = useFluffFall({autoStart: true, count: 10});
+		const sakura = useSakuraFall({autoStart: true, count: 10});
 
 		snow.startTimed(1);
 		snow.stopTimed();
@@ -41,6 +45,12 @@ describe('In an environment without a document (server, SSR)', () => {
 		fluff.disable();
 		fluff.update({wind: 5});
 
+		sakura.startTimed(1);
+		sakura.stopTimed();
+		sakura.enable();
+		sakura.disable();
+		sakura.update({wind: 5, shapes: ['petal-1']});
+
 		await Promise.resolve();
 
 		expect(snow.isActive.value).toBe(false);
@@ -52,6 +62,9 @@ describe('In an environment without a document (server, SSR)', () => {
 		expect(fluff.isActive.value).toBe(false);
 		expect(fluff.isEnabled.value).toBe(false);
 		expect(fluff.isTimedRunning.value).toBe(false);
+		expect(sakura.isActive.value).toBe(false);
+		expect(sakura.isEnabled.value).toBe(false);
+		expect(sakura.isTimedRunning.value).toBe(false);
 	});
 
 	test('Hook calls on the server share no state: each call gets its own inert hook, and no call lights another', async () => {
