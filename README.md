@@ -7,7 +7,7 @@ Vue 3-адаптер для [seasons-fall](https://github.com/vnucka/seasons-fal
 - **Хуки** - `useSnowFall()`, `useLeavesFall()`, `useFluffFall()`, `useSakuraFall()`: состояние и управление из кода, для своей кнопки.
 
 Ядро - зависимость адаптера: частицы, слои, таймер и ветер живут в `seasons-fall`.
-Параметры осадков (`count`, `wind`, `settle`, `speedMultiplier`, `pixelRatio`, `fps`, `exclude`…) - те же, [описаны в его README](https://github.com/vnucka/seasons-fall#параметры-осадков). Явный `count` ядро обрезает до 2000 (`MAX_COUNT` в seasons-fall 1.2.0+) - от случайной перегрузки страницы.
+Параметры осадков (`count`, `wind`, `settle`, `settleOn`, `speedMultiplier`, `pixelRatio`, `fps`, `exclude`…) - те же, [описаны в его README](https://github.com/vnucka/seasons-fall#параметры-осадков). Явный `count` ядро обрезает до 2000 (`MAX_COUNT` в seasons-fall 1.2.0+) - от случайной перегрузки страницы.
 
 Что умеет:
 - Состояние общее на всё приложение: кнопки в шапке, слой и хук одного вида видят одно и то же.
@@ -70,6 +70,7 @@ import {FluffFall, LeavesFall, SakuraFall, SnowFall} from 'seasons-fall-vue';
 
 - Пропсы - параметры осадков в kebab-case (`min-size`, `speed-multiplier`, `pixel-ratio`…), меняются на лету.
 - `wind` принимает и число (постоянная сила), и объект `{min, max}` («гуляющий» ветер).
+- `settle-on` - CSS-селекторы элементов, на которых оседают частицы («крыша»): `.card` или `['header', '.shelf']`, ядро seasons-fall 1.6.0+ (подробно - в [README ядра](https://github.com/vnucka/seasons-fall#снег-на-элементах-settleon)).
 - Стиль падающих частиц и покрова настраивается раздельно: `:opacity="0.6"` бледнит снегопад, `:settle="{color: '#f8fafc', opacity: 0.9}"` даёт покрову свой цвет и прозрачность (подробно - в [README ядра](https://github.com/vnucka/seasons-fall#стили-падающие-частицы-и-покров)).
 - `:z-index="-1000"` убирает осадки вместе с покровом за контент страницы - фоновый режим; если у `body` задан `background`, он закроет слой, фон нужно перенести на `html` (подробно - в [README ядра](https://github.com/vnucka/seasons-fall#осадки-за-контентом-zindex)).
 - `enabled` - только начальное состояние: `true` включает постоянный режим при монтировании, дальше решает хук.

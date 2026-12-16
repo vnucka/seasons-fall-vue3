@@ -88,21 +88,27 @@ export namespace fallProps {
         let _default_14: boolean;
         export { _default_14 as default };
     }
-}
-export namespace leavesFallProps {
-    namespace shapes {
-        let type_15: ArrayConstructor;
+    namespace settleOn {
+        let type_15: (StringConstructor | ArrayConstructor)[];
         export { type_15 as type };
         let _default_15: undefined;
         export { _default_15 as default };
     }
 }
-export namespace sakuraFallProps {
-    export namespace shapes_1 {
+export namespace leavesFallProps {
+    namespace shapes {
         let type_16: ArrayConstructor;
         export { type_16 as type };
         let _default_16: undefined;
         export { _default_16 as default };
+    }
+}
+export namespace sakuraFallProps {
+    export namespace shapes_1 {
+        let type_17: ArrayConstructor;
+        export { type_17 as type };
+        let _default_17: undefined;
+        export { _default_17 as default };
     }
     export { shapes_1 as shapes };
 }

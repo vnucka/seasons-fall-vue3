@@ -1,4 +1,4 @@
-/*! seasons-fall-vue v1.6.0 - MIT License - Copyright (c) 2026 Александр Галюк - https://github.com/vnucka/seasons-fall-vue3 */
+/*! seasons-fall-vue v1.7.0 - MIT License - Copyright (c) 2026 Александр Галюк - https://github.com/vnucka/seasons-fall-vue3 */
 "use strict";
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -106,7 +106,12 @@ var fallProps = {
    * Объект — с настройками: максимальная толщина (maxHeight), скорость таяния (meltRate), стиль покрова — свой цвет (color)
    * и прозрачность (opacity), чтобы покров отличался от падающих частиц.
    */
-  settle: { type: [Boolean, Object], default: false }
+  settle: { type: [Boolean, Object], default: false },
+  /**
+   * CSS-селекторы элементов, на которых оседают частицы («крыша»): один селектор либо массив. Сдвинется элемент —
+   * крыша осыплется вниз. Работает вместе с settle и без него. По умолчанию выключено; подробно — в README ядра.
+   */
+  settleOn: { type: [String, Array], default: void 0 }
 };
 var leavesFallProps = {
   ...fallProps,

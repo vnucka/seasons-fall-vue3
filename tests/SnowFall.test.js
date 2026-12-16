@@ -283,4 +283,29 @@ describe('SnowFall component', () => {
 		// По умолчанию покров не выше 48 px
 		expect(context.createLinearGradient).toHaveBeenCalledWith(0, 672, 0, 720);
 	});
+
+	test('settle-on prop roofs the element: the snow piles on its top edge, without settle too', async () => {
+		const {snowFallComponent, createApp, nextTick} = await loadVue();
+		const card = document.createElement('div');
+		const root = document.createElement('div');
+
+		card.id = 'shelf';
+		card.getBoundingClientRect = () => ({left: 0, top: 200, right: 1280, bottom: 260});
+		document.body.appendChild(card);
+
+		createApp(snowFallComponent, {enabled: true, ...SLOW_SNOW, settleOn: '#shelf'}).mount(root);
+		await nextTick();
+
+		const context = getLastContext();
+
+		createClock().ticks(LANDING_FRAMES);
+
+		// Снежинки долетели до крыши и осели на ней: покров рисуется над карточкой, клип начинается от её верхнего края
+		expect(context.moveTo).toHaveBeenCalledWith(0, 200);
+		expect(context.clip).toHaveBeenCalled();
+		expect(context.fill).toHaveBeenCalled();
+
+		// Без settle земли нет: ни одна часть градиента не уходит к нижнему краю экрана (у крыши свой градиент в локальных координатах)
+		expect(context.createLinearGradient.mock.calls.filter(([, , , y]) => (720 === y))).toEqual([]);
+	});
 });
